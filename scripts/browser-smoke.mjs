@@ -50,10 +50,18 @@ try {
   await page.waitForSelector('#bank-filter');
   await page.locator('#bank-filter select[name=tag]').selectOption('mysql');
   await page.locator('#bank-filter select[name=difficulty]').selectOption('MID');
-  await page.locator('#bank-filter button').click();
-  await page.waitForFunction(() => document.querySelectorAll('.question-card').length === 2);
+  await page.locator('#bank-filter button[type=submit]').click();
+  await page.waitForFunction(() => document.querySelectorAll('.question-card').length === 4);
   await page.locator('.question-card summary').first().click();
   assert.equal(await page.locator('.question-card').first().locator('.rubric-list li').count(), 4);
+  // 验证独立自测弹窗与暗色主题切换
+  await page.locator('[data-action=practice-question]').first().click();
+  await page.locator('#practice-dialog[open]').waitFor();
+  await page.locator('[data-action=close-practice]').first().click();
+  await page.locator('[data-action=toggle-theme]').click();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+  await page.locator('[data-action=toggle-theme]').click();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
   await page.screenshot({ path: join(out, '03-bank.png'), fullPage: true });
   await page.locator('[data-nav=new]').click();
   await page.waitForSelector('#new-form');

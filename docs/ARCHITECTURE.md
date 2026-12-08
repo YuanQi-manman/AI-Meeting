@@ -54,11 +54,17 @@ stateDiagram-v2
 
 模型调用发生在事务外。即使超时、取消或崩溃，外部服务可能已经计费，系统只能保证本地状态不会重复推进，不能保证外部模型请求严格只发生一次。
 
-## SSE
+## SSE 与性能优化
 
-SseEmitter 返回 text/event-stream，支持 connected、state、progress、token 四类事件；后面三类事件先写入数据库。每个持久化事件都有递增 id。
+SseEmitter 返回 text/event-stream，支持 connected、state、progress、token 四类事件；后面三类事件先写入数据库，并通过 `InterviewEventBus` 在数据库事务提交（`afterCommit`）后即时唤醒等待中的虚拟线程读协程，实现毫秒级推送并避免 400ms 高频轮询数据库（保留 5 秒兜底扫描与 15 秒心跳）。
 
-连接时从 after 和 Last-Event-ID 中取较大值，仅发送之后的事件。每 15 秒心跳，一次连接约 110 秒后主动结束，由 EventSource 重连。每个用户最多三条连接、全局最多 100 条。读取线程使用 Java 21 虚拟线程。
+连接时从 after 和 Last-Event-ID 中取较大值，仅发送之后的事件。一次连接约 110 秒后主动结束，由 EventSource 重连。每个用户最多三条连接、全局最多 100 条。
+
+性能优化要点：
+- **题库内存缓存**：`CatalogService` 启动批量导入后缓存只读不可变快照，题库搜索、统计与检索均在内存中完成。
+- **消除历史查询 N+1 与大字段读取**：`V4__performance_indexes.sql` 新增复合索引和 `interview_session.overall_score` 列，列表查询通过单条 SQL 子查询聚合已答题数，避免加载和反序列化 `resume_text` / `project_context_json` / `report_json`。
+- **HTTP 响应压缩**：对 JSON、HTML、CSS、JS、SVG 启用 Gzip 压缩（排除 `text/event-stream` 以免缓冲流式事件）。
+- **项目上下文预算裁剪**：`LangChainInterviewAi` 按文件优先级（README → 构建配置 → 源码 → 配置）将传入模型的项目上下文控制在安全字符预算内。
 
 浏览器另有五秒轮询，SSE 中断不会丢失面试进度。页面只在状态或当前题发生变化时重建，避免轮询覆盖正在输入的回答。
 

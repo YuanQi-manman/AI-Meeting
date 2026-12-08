@@ -62,4 +62,16 @@ class LangChainInterviewAiTest {
         assertThat(result).isEqualTo(answer.get());assertThat(tokens.toString()).isEqualTo(answer.get());
     }
     @Test void exposesProviderErrorsInsteadOfFallingBack(){status.set(500);assertThatThrownBy(()->ai.evaluate(question,"回答")).isInstanceOf(RuntimeException.class);assertThat(requests.get()).isEqualTo(1);}
+    @Test void mapsProjectSourcePathAndTrimsOversizedProjectContext() throws Exception {
+        var project = new cn.aimeeting.project.ProjectModels.ProjectContext("demo", "# Demo", List.of(
+                new cn.aimeeting.project.ProjectModels.ProjectFile("docs/notes.txt", "a".repeat(20_000)),
+                new cn.aimeeting.project.ProjectModels.ProjectFile("src/App.java", "class App {}" + "b".repeat(15_000)),
+                new cn.aimeeting.project.ProjectModels.ProjectFile("README.md", "# Readme")));
+        var trimmed = LangChainInterviewAi.trimProject(project);
+        assertThat(trimmed.files().getFirst().path()).isEqualTo("README.md");
+        assertThat(trimmed.files().stream().mapToInt(f -> f.content().length()).sum()).isLessThanOrEqualTo(28_100);
+        answer.set(mapper.writeValueAsString(new QuestionPlan(List.of(new PersonalizedQuestion("q1", "结合 src/App.java 解释 volatile", "src/App.java")))));
+        var plan = ai.prepare(List.of(question), "Java", project);
+        assertThat(plan.questions().getFirst().sourcePath()).isEqualTo("src/App.java");
+    }
 }

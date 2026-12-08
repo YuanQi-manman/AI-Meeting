@@ -31,11 +31,11 @@
 | 方法 | 路径       | 说明                                              |
 | ---- | ---------- | ------------------------------------------------- |
 | GET  | /health    | 健康检查，status=UP                               |
-| GET  | /meta      | 名称、版本、模式、技能标签、默认额度、时区        |
-| GET  | /quota     | 当前用户今日额度 limit、used、remaining、resetsAt |
-| GET  | /questions | 题库，支持 tag、difficulty、q、page、size         |
+| GET  | /meta      | 名称、版本、模式、9 大技能标签、各方向题量统计、总题数、默认额度、时区 |
+| GET  | /quota     | 当前用户今日额度 limit、used、remaining、resetsAt                      |
+| GET  | /questions | 题库（内存缓存），支持 tag、difficulty、q（含要点与关键词）、page、size |
 
-题库需登录。tag 为 java / concurrency / jvm / spring / mysql / redis；difficulty 为 JUNIOR / MID / SENIOR。page 从 0 开始，size 为 1–50，默认 18。
+题库需登录。tag 为 `java / concurrency / jvm / spring / mysql / redis / mq / distributed / network`；difficulty 为 `JUNIOR / MID / SENIOR`。page 从 0 开始，size 为 1–50，默认 18。
 
 ```text
 GET /api/questions?tag=mysql&difficulty=MID&q=索引&page=0&size=12
@@ -72,14 +72,18 @@ POST /api/interviews
 }
 ```
 
-返回 202、Location 头以及会话详情。题数为 3–6；title 可省略；resume 最多 12000 字符，tags 与可识别的简历技能至少满足一项。真实模式必须 consentToAi=true。
+返回 202、Location 头以及会话详情。题数为 3–8；title 可省略；resume 最多 12000 字符，tags（最多 9 项）与可识别的简历技能至少满足一项。真实模式必须 consentToAi=true。
 
 同一用户的并发创建受行锁保护；成功创建后扣一次每日额度。此创建接口本身没有业务幂等键，请勿在网络结果不确定时自动重发创建，应先检查历史记录。
 
 ```text
-GET /api/interviews?page=0&size=20
+GET /api/interviews?page=0&size=20&status=COMPLETED&q=并发
+GET /api/interviews/stats
 GET /api/interviews/{id}
 ```
+
+- `GET /api/interviews` 支持可选 `status`（`IN_PROGRESS` / `COMPLETED` / `CANCELLED` 等）与 `q`（标题模糊搜索），单条 SQL 聚合已答题数与得分。
+- `GET /api/interviews/stats` 返回当前用户累计场次、已完成数、进行中数、近期均值、近期得分走势 `recentScores` 及各方向加权维度 `skillDimensions`。
 
 列表返回分页摘要，详情包含：
 
@@ -187,9 +191,10 @@ Invoke-RestMethod "$base/auth/register" -Method Post -WebSession $session -Heade
 Invoke-RestMethod "$base/quota" -WebSession $session
 ```
 
-## 项目导入 API（新增）
+## 项目导入 API
 
 - `GET /api/projects`：列出当前用户导入的项目。
+- `GET /api/projects/{id}`：获取单个项目详情与已索引文本文件清单（含各文件字符数），校验归属权限。
 - `POST /api/projects`：使用 `multipart/form-data` 上传 ZIP，字段为 `name`（可选）和 `file`。
 - `DELETE /api/projects/{id}`：删除项目；已创建面试保留项目快照。
 

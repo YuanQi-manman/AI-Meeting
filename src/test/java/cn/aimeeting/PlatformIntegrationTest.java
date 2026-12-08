@@ -122,10 +122,51 @@ class PlatformIntegrationTest {
     }
     @Test void catalogContainsWeightedRubricsAndSupportsFilters() throws Exception {
         var a = register();
+        mvc.perform(get("/api/meta")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalQuestions").value(90))
+                .andExpect(jsonPath("$.tagCounts.mq").value(10))
+                .andExpect(jsonPath("$.tagCounts.distributed").value(10))
+                .andExpect(jsonPath("$.tagCounts.network").value(10));
         mvc.perform(get("/api/questions").session(a.session).param("tag","mysql").param("difficulty","MID"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(2)).andExpect(jsonPath("$.items[0].rubric[0].weight").value(25));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(4)).andExpect(jsonPath("$.items[0].rubric[0].weight").value(25));
+        mvc.perform(get("/api/questions").session(a.session).param("q","零拷贝"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(2));
         mvc.perform(get("/api/questions").session(a.session).param("size","0")).andExpect(status().isBadRequest());
         mvc.perform(get("/api/not-a-route").session(a.session)).andExpect(status().isNotFound());
+    }
+    @Test void projectDetailListsIndexedFilesAndEnforcesOwnership() throws Exception {
+        var a = register(); var other = register();
+        var archive = zip(Map.of("README.md", "# Order Service", "src/OrderController.java", "class OrderController {}"));
+        var project = projects.importZip(a.id, "Order", new MockMultipartFile("file", "order.zip", "application/zip", archive));
+        mvc.perform(get("/api/projects/" + project.id()).session(a.session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Order"))
+                .andExpect(jsonPath("$.files.length()").value(2))
+                .andExpect(jsonPath("$.files[0].path").value("README.md"));
+        mvc.perform(get("/api/projects/" + project.id()).session(other.session)).andExpect(status().isNotFound());
+    }
+    @Test void historyFiltersAndStatsAggregateCompletedInterviews() throws Exception {
+        var a = register();
+        String completedId = create(a, false).path("id").asText();
+        var d = settle(a, completedId);
+        for (int i = 0; i < 3; i++) {
+            service.submit(a.id, completedId, new InterviewService.Submit(d.currentQuestionId(),
+                    "通过代理实现 AOP，关注自调用绕过代理，异常触发事务回滚；泛型编译检查并擦除为 Object，HashMap 结合哈希、链表、红黑树与扩容。", UUID.randomUUID().toString()));
+            d = settle(a, completedId);
+        }
+        assertThat(d.status()).isEqualTo(Status.COMPLETED);
+        String cancelledId = create(a, false).path("id").asText();
+        service.cancel(a.id, cancelledId);
+        mvc.perform(get("/api/interviews").session(a.session).param("status", "COMPLETED"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].id").value(completedId))
+                .andExpect(jsonPath("$.items[0].answeredCount").value(3));
+        mvc.perform(get("/api/interviews/stats").session(a.session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalCount").value(2))
+                .andExpect(jsonPath("$.completedCount").value(1))
+                .andExpect(jsonPath("$.recentScores.length()").value(1))
+                .andExpect(jsonPath("$.skillDimensions").isNotEmpty());
     }
     @Test void completesInterviewWithGroundedReportAndIsolation() throws Exception {
         var a = register(); var other = register();
