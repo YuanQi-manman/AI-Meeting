@@ -30,7 +30,7 @@ public class ProjectService {
     static final int MAX_EXPANDED_BYTES = 12 * 1024 * 1024;
     static final int MAX_FILE_CHARS = 24000;
     static final int MAX_TOTAL_CHARS = 100000;
-    private static final Set<String> EXTENSIONS = Set.of("java", "kt", "kts", "xml", "yml", "yaml", "properties", "md", "markdown", "gradle", "sql", "json", "toml", "conf", "txt", "html", "js", "ts", "tsx", "jsx", "css", "scss", "sh", "bat", "ps1", "go", "py", "rs", "c", "h", "cpp", "hpp", "cs", "php", "rb", "vue", "gitignore", "dockerfile");
+    private static final Set<String> EXTENSIONS = Set.of("java", "kt", "kts", "xml", "yml", "yaml", "properties", "md", "markdown", "gradle", "sql", "json", "toml", "conf", "txt", "html", "js", "ts", "tsx", "jsx", "css", "scss", "sh", "bat", "ps1", "go", "py", "rs", "c", "h", "cpp", "hpp", "cs", "php", "rb", "vue", "dockerfile");
     private static final Set<String> SKIP_DIRS = Set.of(".git", ".svn", ".hg", ".idea", ".vscode", "node_modules", "vendor", "target", "build", "dist", "out", ".gradle", "coverage", "__pycache__", ".next", ".mvn");
     private static final Set<String> SKIP_NAMES = Set.of(".env", ".env.local", ".env.production", "credentials", "credentials.json", "secrets.yml", "secrets.yaml", "id_rsa", "id_ed25519");
     private static final Pattern SECRET_ASSIGNMENT = Pattern.compile("(?i)(\\b(?:password|passwd|secret|token|api[_-]?key|access[_-]?key)\\b\\s*[:=]\\s*)([^\\s,;#}]+)");
@@ -58,13 +58,29 @@ public class ProjectService {
         String id = UUID.randomUUID().toString();
         OffsetDateTime now = OffsetDateTime.now(clock);
         jdbc.update("INSERT INTO imported_project(id,user_id,name,description,file_count,total_chars,created_at) VALUES (?,?,?,?,?,?,?)", id, userId, name, description, files.size(), chars, now);
-        for (var f : files) jdbc.update("INSERT INTO imported_project_file(project_id,path,content,char_count) VALUES (?,?,?,?)", id, f.path(), f.content(), f.content().length());
+        jdbc.batchUpdate("INSERT INTO imported_project_file(project_id,path,content,char_count) VALUES (?,?,?,?)", files, 50, (ps, f) -> {
+            ps.setString(1, id);
+            ps.setString(2, f.path());
+            ps.setString(3, f.content());
+            ps.setInt(4, f.content().length());
+        });
         return new Project(id, name, description, files.size(), chars, now);
     }
 
     public List<Project> list(String userId) {
         return jdbc.query("SELECT id,name,description,file_count,total_chars,created_at FROM imported_project WHERE user_id=? ORDER BY created_at DESC",
                 (rs, n) -> new Project(rs.getString("id"), rs.getString("name"), rs.getString("description"), rs.getInt("file_count"), rs.getInt("total_chars"), rs.getObject("created_at", OffsetDateTime.class)), userId);
+    }
+
+    public ProjectDetail detail(String userId, String projectId) {
+        var rows = jdbc.query("SELECT id,name,description,file_count,total_chars,created_at FROM imported_project WHERE id=? AND user_id=?",
+                (rs, n) -> new Project(rs.getString("id"), rs.getString("name"), rs.getString("description"), rs.getInt("file_count"), rs.getInt("total_chars"), rs.getObject("created_at", OffsetDateTime.class)),
+                projectId, userId);
+        if (rows.isEmpty()) throw cn.aimeeting.common.ApiException.notFound();
+        var p = rows.getFirst();
+        var files = jdbc.query("SELECT path,char_count FROM imported_project_file WHERE project_id=? ORDER BY path",
+                (rs, n) -> new ProjectFileSummary(rs.getString("path"), rs.getInt("char_count")), projectId);
+        return new ProjectDetail(p.id(), p.name(), p.description(), p.fileCount(), p.totalChars(), p.createdAt(), files);
     }
 
     @Transactional

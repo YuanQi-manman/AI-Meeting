@@ -17,7 +17,11 @@ public class InterviewController {
         var result = service.create(p.getName(), input);
         return ResponseEntity.accepted().header("Location", "/api/interviews/" + result.id()).body(result);
     }
-    @GetMapping Object list(Principal p, @RequestParam(defaultValue="0") int page, @RequestParam(defaultValue="20") int size) { return service.history(p.getName(), page, size); }
+    @GetMapping Object list(Principal p, @RequestParam(defaultValue="0") int page, @RequestParam(defaultValue="20") int size,
+                            @RequestParam(required=false) String status, @RequestParam(required=false) String q) {
+        return service.history(p.getName(), page, size, status, q);
+    }
+    @GetMapping("/stats") Object stats(Principal p) { return service.stats(p.getName()); }
     @GetMapping("/{id}") Object get(Principal p, @PathVariable String id) { return service.detail(p.getName(), id); }
     @PostMapping("/{id}/answers") ResponseEntity<?> answer(Principal p, @PathVariable String id, @Valid @RequestBody InterviewService.Submit input) { return ResponseEntity.accepted().body(service.submit(p.getName(), id, input)); }
     @PostMapping("/{id}/finish") ResponseEntity<?> finish(Principal p, @PathVariable String id) { return ResponseEntity.accepted().body(service.finish(p.getName(), id)); }

@@ -20,7 +20,10 @@ public class InterviewStore {
     private final JdbcTemplate jdbc;
     private final Json json;
     private final Clock clock;
-    public InterviewStore(JdbcTemplate jdbc, Json json, Clock clock) { this.jdbc = jdbc; this.json = json; this.clock = clock; }
+    private final InterviewEventBus eventBus;
+    public InterviewStore(JdbcTemplate jdbc, Json json, Clock clock, InterviewEventBus eventBus) {
+        this.jdbc = jdbc; this.json = json; this.clock = clock; this.eventBus = eventBus;
+    }
     JdbcTemplate jdbc() { return jdbc; }
     Json json() { return json; }
     public OffsetDateTime now() { return OffsetDateTime.now(clock); }
@@ -41,6 +44,7 @@ public class InterviewStore {
     }
     public void event(String sessionId, String type, Object payload) {
         jdbc.update("INSERT INTO interview_event(session_id,event_type,payload_json,created_at) VALUES (?,?,?,?)", sessionId, type, json.write(payload), now());
+        eventBus.publish(sessionId);
     }
     public List<Event> events(String sessionId, long after) {
         return jdbc.query("SELECT id,event_type,payload_json FROM interview_event WHERE session_id=? AND id>? ORDER BY id LIMIT 100",

@@ -126,7 +126,8 @@ public class InterviewJobRunner {
         progress(job, "正在汇总逐题证据并生成学习计划");
         Report report = reports.build(s, store.questions(s.id()), ai);
         complete(job, ignored -> {
-            store.jdbc().update("UPDATE interview_session SET status='COMPLETED',report_json=?,current_job_id=NULL,error_message=NULL,updated_at=? WHERE id=?", store.json().write(report), store.now(), s.id());
+            store.jdbc().update("UPDATE interview_session SET status='COMPLETED',report_json=?,overall_score=?,current_job_id=NULL,error_message=NULL,updated_at=? WHERE id=?",
+                    store.json().write(report), report.overallScore(), store.now(), s.id());
             store.event(s.id(), "state", Map.of("status", "COMPLETED"));
         });
     }

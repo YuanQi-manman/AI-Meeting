@@ -12,9 +12,35 @@ public class DemoInterviewAi implements InterviewAi {
                 (resume.isBlank() ? "" : "结合你的项目经历，") + q.text())).toList());
     }
     @Override public QuestionPlan prepare(List<QuestionContext> questions, String resume, ProjectContext project) {
-        String hint = project == null ? "" : "结合项目「" + project.name() + "」中的实现，";
-        String source = project == null ? null : project.files().stream().map(f -> f.path()).filter(p -> p.endsWith(".java") || p.endsWith(".kt")).findFirst().orElse(project.files().isEmpty() ? null : project.files().getFirst().path());
-        return new QuestionPlan(questions.stream().map(q -> new PersonalizedQuestion(q.id(), hint + q.text(), source)).toList());
+        if (project == null || project.files().isEmpty()) return prepare(questions, resume);
+        var codeFiles = project.files().stream()
+                .filter(f -> f.path().endsWith(".java") || f.path().endsWith(".kt") || f.path().endsWith(".go") || f.path().endsWith(".py") || f.path().endsWith(".ts") || f.path().endsWith(".js"))
+                .toList();
+        var pool = codeFiles.isEmpty() ? project.files() : codeFiles;
+        var out = new ArrayList<PersonalizedQuestion>(questions.size());
+        for (int i = 0; i < questions.size(); i++) {
+            var q = questions.get(i);
+            String source = pickRelevantFile(pool, q, i);
+            String hint = "结合项目「" + project.name() + "」（参考 " + source + "）中的实现，";
+            out.add(new PersonalizedQuestion(q.id(), hint + q.text(), source));
+        }
+        return new QuestionPlan(out);
+    }
+    private String pickRelevantFile(List<cn.aimeeting.project.ProjectModels.ProjectFile> pool, QuestionContext q, int index) {
+        var keywords = q.rubric().stream().flatMap(r -> r.keywords().stream()).map(k -> k.toLowerCase(Locale.ROOT)).toList();
+        return pool.stream()
+                .max(Comparator.comparingInt(f -> {
+                    String text = (f.path() + "\n" + f.content()).toLowerCase(Locale.ROOT);
+                    int hits = 0;
+                    for (String k : keywords) if (text.contains(k)) hits++;
+                    return hits;
+                }))
+                .filter(f -> {
+                    String text = (f.path() + "\n" + f.content()).toLowerCase(Locale.ROOT);
+                    return keywords.stream().anyMatch(text::contains);
+                })
+                .map(cn.aimeeting.project.ProjectModels.ProjectFile::path)
+                .orElse(pool.get(index % pool.size()).path());
     }
     public EvaluationDraft evaluate(QuestionContext question, String answer) {
         String lower = answer.toLowerCase(Locale.ROOT);

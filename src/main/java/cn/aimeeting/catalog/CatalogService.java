@@ -16,27 +16,59 @@ import org.springframework.transaction.annotation.Transactional;
 public class CatalogService implements ApplicationRunner {
     private final JdbcTemplate jdbc;
     private final Json json;
+    private volatile List<BankQuestion> cached = List.of();
     public CatalogService(JdbcTemplate jdbc, Json json) { this.jdbc = jdbc; this.json = json; }
     @Override @Transactional public void run(ApplicationArguments args) throws Exception {
         var seeds = json.read(new String(new ClassPathResource("question-bank.json").getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8), new TypeReference<List<BankQuestion>>() {});
+        Set<String> existing = new HashSet<>(jdbc.queryForList("SELECT id FROM question_bank", String.class));
+        List<BankQuestion> toInsert = new ArrayList<>();
         for (var q : seeds) {
             if (q.rubric().stream().mapToInt(Rubric::weight).sum() != 100 || q.rubric().stream().map(Rubric::id).distinct().count() != q.rubric().size())
                 throw new IllegalStateException("Invalid rubric: " + q.id());
-            if (jdbc.queryForObject("SELECT COUNT(*) FROM question_bank WHERE id=?", Integer.class, q.id()) == 0)
-                jdbc.update("INSERT INTO question_bank(id,tag,difficulty,title,question_text,rubric_json) VALUES (?,?,?,?,?,?)",
-                        q.id(), q.tag(), q.difficulty(), q.title(), q.text(), json.write(q.rubric()));
+            if (!existing.contains(q.id())) toInsert.add(q);
         }
+        if (!toInsert.isEmpty()) {
+            jdbc.batchUpdate("INSERT INTO question_bank(id,tag,difficulty,title,question_text,rubric_json) VALUES (?,?,?,?,?,?)",
+                    toInsert, 50, (ps, q) -> {
+                        ps.setString(1, q.id());
+                        ps.setString(2, q.tag());
+                        ps.setString(3, q.difficulty());
+                        ps.setString(4, q.title());
+                        ps.setString(5, q.text());
+                        ps.setString(6, json.write(q.rubric()));
+                    });
+        }
+        refreshCache();
+    }
+    public void refreshCache() {
+        cached = List.copyOf(jdbc.query("SELECT * FROM question_bank ORDER BY id", (rs, n) ->
+                new BankQuestion(rs.getString("id"), rs.getString("tag"), rs.getString("difficulty"),
+                        rs.getString("title"), rs.getString("question_text"),
+                        json.read(rs.getString("rubric_json"), new TypeReference<List<Rubric>>() {}))));
     }
     public List<BankQuestion> all() {
-        return jdbc.query("SELECT * FROM question_bank ORDER BY id", (rs, n) -> new BankQuestion(rs.getString("id"), rs.getString("tag"), rs.getString("difficulty"), rs.getString("title"), rs.getString("question_text"), json.read(rs.getString("rubric_json"), new TypeReference<List<Rubric>>() {})));
+        List<BankQuestion> snapshot = cached;
+        if (snapshot.isEmpty()) { refreshCache(); snapshot = cached; }
+        return snapshot;
+    }
+    public Map<String, Long> tagCounts() {
+        var counts = new LinkedHashMap<String, Long>();
+        for (Tag t : TAGS) counts.put(t.id(), 0L);
+        for (BankQuestion q : all()) counts.merge(q.tag(), 1L, Long::sum);
+        return counts;
     }
     public Page<BankQuestion> search(String tag, String difficulty, String query, int page, int size) {
         if (page < 0 || page > 10000 || size < 1 || size > 50) throw ApiException.badRequest("分页参数超出范围");
         String keyword = query == null ? "" : query.strip().toLowerCase(Locale.ROOT);
         var list = all().stream().filter(q -> tag == null || tag.isBlank() || q.tag().equals(tag))
                 .filter(q -> difficulty == null || difficulty.isBlank() || q.difficulty().equals(difficulty))
-                .filter(q -> (q.title() + q.text()).toLowerCase(Locale.ROOT).contains(keyword)).toList();
+                .filter(q -> keyword.isEmpty() || matchesKeyword(q, keyword)).toList();
         return new Page<>(list.stream().skip((long) page * size).limit(size).toList(), list.size(), page, size);
+    }
+    private boolean matchesKeyword(BankQuestion q, String keyword) {
+        if ((q.title() + " " + q.text()).toLowerCase(Locale.ROOT).contains(keyword)) return true;
+        return q.rubric().stream().anyMatch(r -> r.point().toLowerCase(Locale.ROOT).contains(keyword)
+                || r.keywords().stream().anyMatch(k -> k.toLowerCase(Locale.ROOT).contains(keyword)));
     }
     public List<String> resolveTags(List<String> requested, String resume) {
         var tags = new LinkedHashSet<String>();

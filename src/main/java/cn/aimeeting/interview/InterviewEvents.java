@@ -12,10 +12,13 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @Service
 public class InterviewEvents {
     private final InterviewStore store;
+    private final InterviewEventBus eventBus;
     private final Semaphore total = new Semaphore(100);
     private final Map<String, Integer> perUser = new ConcurrentHashMap<>();
     private final ExecutorService readers = Executors.newVirtualThreadPerTaskExecutor();
-    public InterviewEvents(InterviewStore store) { this.store = store; }
+    public InterviewEvents(InterviewStore store, InterviewEventBus eventBus) {
+        this.store = store; this.eventBus = eventBus;
+    }
     public SseEmitter subscribe(String userId, String id, long after) {
         store.owned(id, userId, false);
         if (after < 0) throw ApiException.badRequest("事件编号不能为负数");
@@ -37,17 +40,21 @@ public class InterviewEvents {
             long cursor = after;
             long start = System.nanoTime();
             long lastHeartbeat = start;
-            try {
+            try (var subscription = eventBus.subscribe(id)) {
                 emitter.send(SseEmitter.event().name("connected").data(Map.of("connected", true), MediaType.APPLICATION_JSON));
                 while (!released.get() && System.nanoTime() - start < 110_000_000_000L) {
-                    for (var event : store.events(id, cursor)) {
+                    var batch = store.events(id, cursor);
+                    for (var event : batch) {
                         emitter.send(SseEmitter.event().id(Long.toString(event.id())).name(event.type()).data(event.data(), MediaType.APPLICATION_JSON));
                         cursor = event.id();
                     }
-                    if (System.nanoTime() - lastHeartbeat > 15_000_000_000L) {
-                        emitter.send(SseEmitter.event().comment("heartbeat")); lastHeartbeat = System.nanoTime();
+                    if (!batch.isEmpty()) continue;
+                    long now = System.nanoTime();
+                    if (now - lastHeartbeat > 15_000_000_000L) {
+                        emitter.send(SseEmitter.event().comment("heartbeat"));
+                        lastHeartbeat = now;
                     }
-                    Thread.sleep(400);
+                    subscription.await(5_000L);
                 }
                 emitter.complete();
             } catch (InterruptedException e) { Thread.currentThread().interrupt(); emitter.complete(); }

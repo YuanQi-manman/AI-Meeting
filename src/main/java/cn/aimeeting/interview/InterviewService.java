@@ -18,9 +18,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class InterviewService {
-    public record Create(@Size(max=80) String title, @Size(max=6) List<@NotBlank String> tags,
+    public record Create(@Size(max=80) String title, @Size(max=9) List<@NotBlank String> tags,
                          @NotBlank @Pattern(regexp="JUNIOR|MID|SENIOR") String difficulty,
-                         @Min(3) @Max(6) int questionCount, boolean followUps,
+                         @Min(3) @Max(8) int questionCount, boolean followUps,
                          @Size(max=12000) String resume, boolean consentToAi, @Size(max=36) String projectId) {
         public Create(String title, List<String> tags, String difficulty, int questionCount, boolean followUps, String resume, boolean consentToAi) {
             this(title, tags, difficulty, questionCount, followUps, resume, consentToAi, null);
@@ -87,15 +87,99 @@ public class InterviewService {
         return new Detail(s.id(), s.title(), s.tags(), s.difficulty(), s.questionCount(), s.followUps(), s.status(), s.aiMode(), s.error(), views, current, lastEvent, canRetry, s.projectId(), s.projectName(), s.createdAt(), s.updatedAt());
     }
     public Page<Summary> history(String userId, int page, int size) {
+        return history(userId, page, size, null, null);
+    }
+    public Page<Summary> history(String userId, int page, int size, String statusFilter, String query) {
         if (page < 0 || page > 10000 || size < 1 || size > 50) throw ApiException.badRequest("分页参数超出范围");
-        long total = store.jdbc().queryForObject("SELECT COUNT(*) FROM interview_session WHERE user_id=?", Long.class, userId);
-        var sessions = store.jdbc().query("SELECT * FROM interview_session WHERE user_id=? ORDER BY created_at DESC LIMIT ? OFFSET ?", store::session, userId, size, (long) page * size);
-        var summaries = sessions.stream().map(s -> {
-            int answered = store.jdbc().queryForObject("SELECT COUNT(*) FROM interview_question WHERE session_id=? AND answer_text IS NOT NULL", Integer.class, s.id());
-            Integer score = s.reportJson() == null ? null : store.json().read(s.reportJson(), Report.class).overallScore();
-            return new Summary(s.id(), s.title(), s.tags(), s.difficulty(), s.status(), s.aiMode(), s.questionCount(), answered, score, s.projectName(), s.createdAt(), s.updatedAt());
-        }).toList();
+        StringBuilder where = new StringBuilder(" WHERE s.user_id=?");
+        List<Object> params = new ArrayList<>();
+        params.add(userId);
+        if (statusFilter != null && !statusFilter.isBlank()) {
+            String normalized = statusFilter.strip().toUpperCase(Locale.ROOT);
+            if ("IN_PROGRESS".equals(normalized)) {
+                where.append(" AND s.status NOT IN ('COMPLETED','CANCELLED')");
+            } else {
+                try { Status.valueOf(normalized); }
+                catch (IllegalArgumentException e) { throw ApiException.badRequest("不支持的状态筛选"); }
+                where.append(" AND s.status=?");
+                params.add(normalized);
+            }
+        }
+        if (query != null && !query.isBlank()) {
+            where.append(" AND LOWER(s.title) LIKE ?");
+            params.add("%" + query.strip().toLowerCase(Locale.ROOT) + "%");
+        }
+        long total = store.jdbc().queryForObject("SELECT COUNT(*) FROM interview_session s" + where, Long.class, params.toArray());
+        // 单条 SQL 聚合已答题数并避免加载 resume_text / project_context_json 等大字段，消除 N+1 查询。
+        String sql = "SELECT s.id,s.title,s.tags_json,s.difficulty,s.status,s.ai_mode,s.question_count,"
+                + "s.overall_score,CASE WHEN s.overall_score IS NULL AND s.report_json IS NOT NULL THEN s.report_json ELSE NULL END AS legacy_report,"
+                + "s.project_name_snapshot,s.created_at,s.updated_at,"
+                + "(SELECT COUNT(*) FROM interview_question q WHERE q.session_id=s.id AND q.answer_text IS NOT NULL) AS answered_count"
+                + " FROM interview_session s" + where + " ORDER BY s.created_at DESC LIMIT ? OFFSET ?";
+        List<Object> listParams = new ArrayList<>(params);
+        listParams.add(size);
+        listParams.add((long) page * size);
+        var summaries = store.jdbc().query(sql, (rs, n) -> {
+            Integer score = (Integer) rs.getObject("overall_score");
+            if (score == null) {
+                String legacy = rs.getString("legacy_report");
+                if (legacy != null) score = store.json().read(legacy, Report.class).overallScore();
+            }
+            return new Summary(
+                    rs.getString("id"),
+                    rs.getString("title"),
+                    store.json().read(rs.getString("tags_json"), new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {}),
+                    rs.getString("difficulty"),
+                    Status.valueOf(rs.getString("status")),
+                    rs.getString("ai_mode"),
+                    rs.getInt("question_count"),
+                    rs.getInt("answered_count"),
+                    score,
+                    rs.getString("project_name_snapshot"),
+                    rs.getObject("created_at", java.time.OffsetDateTime.class),
+                    rs.getObject("updated_at", java.time.OffsetDateTime.class));
+        }, listParams.toArray());
         return new Page<>(summaries, total, page, size);
+    }
+    public UserStats stats(String userId) {
+        var counts = store.jdbc().queryForMap(
+                "SELECT COUNT(*) AS total,"
+                        + " COALESCE(SUM(CASE WHEN status='COMPLETED' THEN 1 ELSE 0 END), 0) AS completed,"
+                        + " COALESCE(SUM(CASE WHEN status NOT IN ('COMPLETED','CANCELLED') THEN 1 ELSE 0 END), 0) AS active"
+                        + " FROM interview_session WHERE user_id=?",
+                userId);
+        long total = ((Number) counts.get("total")).longValue();
+        long completed = ((Number) counts.get("completed")).longValue();
+        long active = ((Number) counts.get("active")).longValue();
+        var recentRows = store.jdbc().query(
+                "SELECT id,title,ai_mode,overall_score,report_json,created_at FROM interview_session"
+                        + " WHERE user_id=? AND status='COMPLETED' AND report_json IS NOT NULL ORDER BY created_at DESC LIMIT 20",
+                (rs, n) -> {
+                    Report report = store.json().read(rs.getString("report_json"), Report.class);
+                    int score = rs.getObject("overall_score") != null ? rs.getInt("overall_score") : report.overallScore();
+                    return Map.entry(
+                            new ScorePoint(rs.getString("id"), rs.getString("title"), score, rs.getString("ai_mode"),
+                                    rs.getObject("created_at", java.time.OffsetDateTime.class)),
+                            report.dimensions());
+                },
+                userId);
+        Integer avg = recentRows.isEmpty() ? null
+                : (int) Math.round(recentRows.stream().mapToInt(e -> e.getKey().score()).average().orElse(0));
+        var trend = new ArrayList<>(recentRows.stream().limit(8).map(Map.Entry::getKey).toList());
+        Collections.reverse(trend);
+        var weightedSum = new LinkedHashMap<String, Long>();
+        var weightedCount = new LinkedHashMap<String, Integer>();
+        for (var entry : recentRows) {
+            for (var dim : entry.getValue()) {
+                int w = Math.max(1, dim.questionCount());
+                weightedSum.merge(dim.tag(), (long) dim.score() * w, Long::sum);
+                weightedCount.merge(dim.tag(), w, Integer::sum);
+            }
+        }
+        var dimensions = weightedSum.entrySet().stream()
+                .map(e -> new Dimension(e.getKey(), (int) Math.round((double) e.getValue() / weightedCount.get(e.getKey())), weightedCount.get(e.getKey())))
+                .toList();
+        return new UserStats(total, completed, active, avg, List.copyOf(trend), dimensions);
     }
     public Detail submit(String userId, String id, Submit input) {
         tx.executeWithoutResult(txStatus -> {

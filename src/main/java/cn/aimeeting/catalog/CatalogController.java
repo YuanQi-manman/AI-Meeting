@@ -19,7 +19,16 @@ public class CatalogController {
     }
     @GetMapping("/health") Object health() { return Map.of("status", "UP"); }
     @GetMapping("/meta") Object meta() {
-        return Map.of("name", "AI Meeting", "version", "0.1.0", "aiMode", ai.mode(), "tags", CatalogModels.TAGS, "dailyQuota", properties.dailyQuota(), "maxActiveSessions", properties.maxActiveSessions(), "timezone", properties.zone());
+        return Map.of(
+                "name", "AI Meeting",
+                "version", "0.2.0",
+                "aiMode", ai.mode(),
+                "tags", CatalogModels.TAGS,
+                "tagCounts", catalog.tagCounts(),
+                "totalQuestions", catalog.all().size(),
+                "dailyQuota", properties.dailyQuota(),
+                "maxActiveSessions", properties.maxActiveSessions(),
+                "timezone", properties.zone());
     }
     @GetMapping("/quota") Object quota(Principal principal) { return interviews.quota(principal.getName()); }
     @GetMapping("/questions") Object questions(@RequestParam(required=false) String tag, @RequestParam(required=false) String difficulty,

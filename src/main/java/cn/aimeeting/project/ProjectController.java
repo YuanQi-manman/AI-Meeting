@@ -20,6 +20,10 @@ public class ProjectController {
 
     @GetMapping Object list(Principal principal) { return Map.of("items", projects.list(principal.getName())); }
 
+    @GetMapping("/{id}") Object detail(Principal principal, @PathVariable String id) {
+        return projects.detail(principal.getName(), id);
+    }
+
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     Object importZip(Principal principal, @RequestParam(required=false) String name, @RequestParam("file") MultipartFile file) {
         return projects.importZip(principal.getName(), name, file);

@@ -31,6 +31,9 @@ public final class InterviewModels {
                           int questionCount, int answeredCount, Integer score, String projectName,
                           OffsetDateTime createdAt, OffsetDateTime updatedAt) {}
     public record Dimension(String tag, int score, int questionCount) {}
+    public record ScorePoint(String id, String title, int score, String aiMode, OffsetDateTime createdAt) {}
+    public record UserStats(long totalCount, long completedCount, long activeCount, Integer averageScore,
+                            List<ScorePoint> recentScores, List<Dimension> skillDimensions) {}
     public record QuestionResult(String id, String text, String kind, int mainNumber, String tag, String answer, String sourcePath,
                                  List<Rubric> rubric, Evaluation evaluation) {}
     public record Report(String interviewId, String title, String source, String projectName, int overallScore, String summary,
