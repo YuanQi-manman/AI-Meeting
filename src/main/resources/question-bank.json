@@ -1618,5 +1618,2867 @@
         ]
       }
     ]
+  },
+  {
+    "id": "java-07",
+    "tag": "java",
+    "difficulty": "JUNIOR",
+    "title": "String、StringBuilder 与常量池",
+    "text": "请说明 String 为什么设计为不可变，对比 StringBuilder 与 StringBuffer 的差异，并解释字符串常量池与 intern 的作用。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "不可变设计与安全性",
+        "weight": 25,
+        "keywords": [
+          "不可变",
+          "final",
+          "线程安全",
+          "哈希缓存"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "拼接类性能与线程安全对比",
+        "weight": 25,
+        "keywords": [
+          "StringBuilder",
+          "StringBuffer",
+          "synchronized",
+          "拼接"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "字符串常量池与内存位置",
+        "weight": 25,
+        "keywords": [
+          "常量池",
+          "堆",
+          "字面量",
+          "复用"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "intern 与循环拼接注意事项",
+        "weight": 25,
+        "keywords": [
+          "intern",
+          "OOM",
+          "循环",
+          "对象创建"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "java-08",
+    "tag": "java",
+    "difficulty": "MID",
+    "title": "反射机制与动态代理对比",
+    "text": "Java 反射的底层原理和性能开销是什么？请对比 JDK 动态代理与 CGLIB 代理的实现差异与使用边界。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "反射原理与元数据访问",
+        "weight": 25,
+        "keywords": [
+          "Class",
+          "元数据",
+          "反射",
+          "Method"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "反射开销与优化方式",
+        "weight": 25,
+        "keywords": [
+          "开销",
+          "内联",
+          "缓存",
+          "MethodHandle"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "JDK 动态代理基于接口",
+        "weight": 25,
+        "keywords": [
+          "InvocationHandler",
+          "接口",
+          "Proxy",
+          "JDK"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "CGLIB 基于继承与限制",
+        "weight": 25,
+        "keywords": [
+          "CGLIB",
+          "子类",
+          "字节码",
+          "final"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "java-09",
+    "tag": "java",
+    "difficulty": "MID",
+    "title": "Stream、Lambda 与 Optional 实践",
+    "text": "Java Stream 的惰性求值与并行流有哪些适用边界？在工程中如何正确使用 Optional 避免空指针又不滥用？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "中间操作与终端操作惰性执行",
+        "weight": 25,
+        "keywords": [
+          "惰性",
+          "中间操作",
+          "终端操作",
+          "管道"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "parallelStream 线程池风险",
+        "weight": 25,
+        "keywords": [
+          "parallelStream",
+          "ForkJoinPool",
+          "阻塞",
+          "IO"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "Optional 正确用法与反模式",
+        "weight": 25,
+        "keywords": [
+          "Optional",
+          "orElseGet",
+          "返回值",
+          "字段"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "可读性与调试权衡",
+        "weight": 25,
+        "keywords": [
+          "可读性",
+          "堆栈",
+          "异常",
+          "性能"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "java-10",
+    "tag": "java",
+    "difficulty": "SENIOR",
+    "title": "Java 17/21 新特性与虚拟线程",
+    "text": "请结合实践介绍 Java 17/21 中 Record、密封类、模式匹配以及虚拟线程（Virtual Threads）的设计价值，并说明虚拟线程在什么场景下会退化。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "现代语法特性提升建模表达",
+        "weight": 25,
+        "keywords": [
+          "Record",
+          "sealed",
+          "模式匹配",
+          "switch"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "虚拟线程 M:N 调度原理",
+        "weight": 25,
+        "keywords": [
+          "虚拟线程",
+          "载体线程",
+          "挂起",
+          "IO密集"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "Pinning 固定载体线程的坑",
+        "weight": 25,
+        "keywords": [
+          "synchronized",
+          "pinning",
+          "ReentrantLock",
+          "JNI"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "适用边界与连接池限制",
+        "weight": 25,
+        "keywords": [
+          "CPU密集",
+          "ThreadLocal",
+          "信号量",
+          "连接池"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "concurrency-07",
+    "tag": "concurrency",
+    "difficulty": "JUNIOR",
+    "title": "ThreadLocal 原理与内存泄漏",
+    "text": "ThreadLocal 的底层存储结构是什么？为什么弱引用 Key 仍然可能导致内存泄漏，在线程池中应该如何规范使用？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "ThreadLocalMap 归属与定位",
+        "weight": 25,
+        "keywords": [
+          "ThreadLocalMap",
+          "Thread",
+          "线性探测",
+          "隔离"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "弱引用 Key 与强引用 Value",
+        "weight": 25,
+        "keywords": [
+          "弱引用",
+          "GC",
+          "Value",
+          "Entry"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "线程池复用放大泄漏风险",
+        "weight": 25,
+        "keywords": [
+          "线程池",
+          "复用",
+          "脏数据",
+          "内存泄漏"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "finally 清理与跨线程传递",
+        "weight": 25,
+        "keywords": [
+          "remove",
+          "finally",
+          "TransmittableThreadLocal",
+          "上下文"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "concurrency-08",
+    "tag": "concurrency",
+    "difficulty": "MID",
+    "title": "AQS 原理与同步工具",
+    "text": "请解释 AbstractQueuedSynchronizer（AQS）的核心数据结构与独占/共享模式，并说明 ReentrantLock 与 CountDownLatch 如何基于它实现。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "state 状态与双向等待队列",
+        "weight": 25,
+        "keywords": [
+          "state",
+          "volatile",
+          "CLH",
+          "队列"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "CAS 抢锁与 LockSupport 阻塞",
+        "weight": 25,
+        "keywords": [
+          "CAS",
+          "LockSupport",
+          "park",
+          "unpark"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "独占模式与可重入/公平性",
+        "weight": 25,
+        "keywords": [
+          "ReentrantLock",
+          "可重入",
+          "公平",
+          "非公平"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "共享模式与典型组件",
+        "weight": 25,
+        "keywords": [
+          "CountDownLatch",
+          "Semaphore",
+          "共享",
+          "唤醒"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "concurrency-09",
+    "tag": "concurrency",
+    "difficulty": "MID",
+    "title": "ConcurrentHashMap 的演进与实现",
+    "text": "对比 ConcurrentHashMap 在 JDK 1.7 与 1.8 中的并发控制演进，解释其读操作为何无需加锁以及多线程如何协助扩容。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "分段锁到桶级锁的演进",
+        "weight": 25,
+        "keywords": [
+          "Segment",
+          "synchronized",
+          "CAS",
+          "细粒度"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "无锁读的可见性保障",
+        "weight": 25,
+        "keywords": [
+          "volatile",
+          "Node",
+          "无锁读",
+          "可见性"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "多线程协助扩容机制",
+        "weight": 25,
+        "keywords": [
+          "ForwardingNode",
+          "协助扩容",
+          "transfer",
+          "步长"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "复合操作与弱一致性边界",
+        "weight": 25,
+        "keywords": [
+          "computeIfAbsent",
+          "弱一致性",
+          "size",
+          "CounterCell"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "concurrency-10",
+    "tag": "concurrency",
+    "difficulty": "SENIOR",
+    "title": "JMM 内存模型与 happens-before",
+    "text": "Java 内存模型（JMM）解决什么问题？请结合指令重排序、内存屏障和 happens-before 规则解释多线程可见性的正确论证方式。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "主内存、工作内存与三大特性",
+        "weight": 25,
+        "keywords": [
+          "JMM",
+          "可见性",
+          "有序性",
+          "原子性"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "编译器与处理器重排序",
+        "weight": 25,
+        "keywords": [
+          "重排序",
+          "as-if-serial",
+          "指令",
+          "缓存"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "内存屏障与底层约束",
+        "weight": 25,
+        "keywords": [
+          "内存屏障",
+          "StoreLoad",
+          "volatile",
+          "锁"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "happens-before 传递性应用",
+        "weight": 25,
+        "keywords": [
+          "happens-before",
+          "传递性",
+          "解锁",
+          "线程启动"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "jvm-07",
+    "tag": "jvm",
+    "difficulty": "JUNIOR",
+    "title": "对象创建过程与内存布局",
+    "text": "在 HotSpot JVM 中，一个对象从 new 到可用经历哪些步骤？请描述对象在堆中的内存布局以及压缩指针的作用。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "类加载检查与内存分配方式",
+        "weight": 25,
+        "keywords": [
+          "类加载",
+          "指针碰撞",
+          "空闲列表",
+          "TLAB"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "零值初始化与构造函数执行",
+        "weight": 25,
+        "keywords": [
+          "零值",
+          "对象头",
+          "init",
+          "半初始化"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "Mark Word、类型指针与对齐填充",
+        "weight": 25,
+        "keywords": [
+          "Mark Word",
+          "Klass",
+          "对齐填充",
+          "8字节"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "压缩指针收益与 32GB 边界",
+        "weight": 25,
+        "keywords": [
+          "压缩指针",
+          "UseCompressedOops",
+          "32G",
+          "内存"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "jvm-08",
+    "tag": "jvm",
+    "difficulty": "MID",
+    "title": "G1 与 ZGC 垃圾回收器对比",
+    "text": "请对比 G1 与 ZGC 在内存分区、停顿时间控制及核心屏障技术上的差异，并说明业务选型时应权衡哪些因素。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "G1 Region 分区与可预测停顿",
+        "weight": 25,
+        "keywords": [
+          "Region",
+          "MaxGCPauseMillis",
+          "Mixed GC",
+          "RSet"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "G1 写屏障与大对象 Humongous",
+        "weight": 25,
+        "keywords": [
+          "写屏障",
+          "SATB",
+          "Humongous",
+          "卡表"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "ZGC 染色指针与读屏障并发整理",
+        "weight": 25,
+        "keywords": [
+          "染色指针",
+          "读屏障",
+          "并发转移",
+          "亚毫秒"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "吞吐、内存开销与场景选型",
+        "weight": 25,
+        "keywords": [
+          "吞吐量",
+          "延迟",
+          "分代ZGC",
+          "大堆"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "jvm-09",
+    "tag": "jvm",
+    "difficulty": "MID",
+    "title": "JIT 即时编译与逃逸分析",
+    "text": "解释器与 JIT 即时编译器在 JVM 中如何协作？逃逸分析能触发哪些具体优化，为什么有时热身阶段性能较差？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "分层编译与热点探测",
+        "weight": 25,
+        "keywords": [
+          "C1",
+          "C2",
+          "热点代码",
+          "分层编译"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "方法内联与去虚拟化",
+        "weight": 25,
+        "keywords": [
+          "内联",
+          "去虚拟化",
+          "Inline",
+          "调用开销"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "逃逸分析三大优化",
+        "weight": 25,
+        "keywords": [
+          "栈上分配",
+          "标量替换",
+          "锁消除",
+          "逃逸分析"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "预热期与逆优化影响",
+        "weight": 25,
+        "keywords": [
+          "预热",
+          "逆优化",
+          "CodeCache",
+          "warmup"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "jvm-10",
+    "tag": "jvm",
+    "difficulty": "SENIOR",
+    "title": "安全点与 Arthas 线上诊断",
+    "text": "什么是 JVM 的 SafePoint（安全点）？为什么可能出现“进入安全点耗时过长”导致 STW 飙升？线上如何用 Arthas 等工具安全诊断慢接口？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "安全点机制与触发时机",
+        "weight": 25,
+        "keywords": [
+          "SafePoint",
+          "STW",
+          "GC",
+          "偏向锁"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "可数大循环导致 TTSP 过长",
+        "weight": 25,
+        "keywords": [
+          "TTSP",
+          "counted loop",
+          "轮询",
+          "停顿"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "Arthas 常用无侵入排查命令",
+        "weight": 25,
+        "keywords": [
+          "Arthas",
+          "trace",
+          "watch",
+          "jad"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "生产诊断安全边界与开销",
+        "weight": 25,
+        "keywords": [
+          "采样",
+          "探针",
+          "reset",
+          "字节码增强"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "spring-07",
+    "tag": "spring",
+    "difficulty": "JUNIOR",
+    "title": "Spring Boot 自动装配原理",
+    "text": "请描述 @SpringBootApplication 背后的自动装配流程，说明条件注解如何控制 Bean 是否生效，以及如何自定义一个 Starter。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "组合注解与 EnableAutoConfiguration",
+        "weight": 25,
+        "keywords": [
+          "EnableAutoConfiguration",
+          "ImportSelector",
+          "SpringBootApplication",
+          "扫描"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "配置清单加载与去重过滤",
+        "weight": 25,
+        "keywords": [
+          "AutoConfiguration.imports",
+          "spring.factories",
+          "META-INF",
+          "加载"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "条件注解按需装配",
+        "weight": 25,
+        "keywords": [
+          "ConditionalOnClass",
+          "ConditionalOnMissingBean",
+          "ConditionalOnProperty",
+          "条件"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "自定义 Starter 与属性绑定",
+        "weight": 25,
+        "keywords": [
+          "ConfigurationProperties",
+          "Starter",
+          "自动配置类",
+          "解耦"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "spring-08",
+    "tag": "spring",
+    "difficulty": "MID",
+    "title": "Spring 三级缓存与循环依赖",
+    "text": "Spring 如何通过三级缓存解决单例 Bean 的属性循环依赖？为什么需要第三级 ObjectFactory 而不是两级缓存？哪些循环依赖无法自动解决？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "三级缓存各自存放的内容",
+        "weight": 25,
+        "keywords": [
+          "singletonObjects",
+          "earlySingletonObjects",
+          "singletonFactories",
+          "三级缓存"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "第三级缓存延迟处理 AOP 代理",
+        "weight": 25,
+        "keywords": [
+          "ObjectFactory",
+          "AOP",
+          "提前代理",
+          "早期引用"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "构造器注入与原型 Bean 限制",
+        "weight": 25,
+        "keywords": [
+          "构造器",
+          "prototype",
+          "无法解决",
+          "Lazy"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "工程治理优于依赖三级缓存",
+        "weight": 25,
+        "keywords": [
+          "重构",
+          "职责拆分",
+          "事件解耦",
+          "allow-circular-references"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "spring-09",
+    "tag": "spring",
+    "difficulty": "MID",
+    "title": "Spring AOP 代理与多切面顺序",
+    "text": "Spring AOP 与 AspectJ 编译期织入有何区别？当多个切面（如事务、缓存、日志、限流）同时作用于同一方法时，如何控制执行顺序并避免坑点？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "运行时动态代理与织入时机",
+        "weight": 25,
+        "keywords": [
+          "动态代理",
+          "AspectJ",
+          "运行时",
+          "连接点"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "切面优先级与洋葱模型顺序",
+        "weight": 25,
+        "keywords": [
+          "Order",
+          "Ordered",
+          "洋葱模型",
+          "优先级"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "常见组合顺序风险（事务与锁/缓存）",
+        "weight": 25,
+        "keywords": [
+          "事务",
+          "分布式锁",
+          "提交前",
+          "脏读"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "通知类型与异常传播行为",
+        "weight": 25,
+        "keywords": [
+          "Around",
+          "AfterThrowing",
+          "proceed",
+          "异常"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "spring-10",
+    "tag": "spring",
+    "difficulty": "SENIOR",
+    "title": "Filter、Interceptor 与鉴权架构",
+    "text": "对比 Servlet Filter、Spring HandlerInterceptor 与 ControllerAdvice 的执行时机和能力边界，设计一套支持登录态校验、CSRF 防护和统一异常响应的 Web 安全链路。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "三者所处层级与生命周期顺序",
+        "weight": 25,
+        "keywords": [
+          "Filter",
+          "Interceptor",
+          "DispatcherServlet",
+          "ControllerAdvice"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "安全认证在过滤器链前置拦截",
+        "weight": 25,
+        "keywords": [
+          "Spring Security",
+          "SecurityFilterChain",
+          "未认证",
+          "静态资源"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "CSRF、会话与跨域安全边界",
+        "weight": 25,
+        "keywords": [
+          "CSRF",
+          "HttpOnly",
+          "SameSite",
+          "CORS"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "统一错误结构与敏感信息脱敏",
+        "weight": 25,
+        "keywords": [
+          "异常",
+          "错误码",
+          "堆栈",
+          "日志"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mysql-07",
+    "tag": "mysql",
+    "difficulty": "JUNIOR",
+    "title": "Redo Log、Undo Log 与 Binlog",
+    "text": "请分别说明 InnoDB 的 Redo Log、Undo Log 以及 Server 层 Binlog 的核心作用，为什么更新语句需要“两阶段提交”？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "Redo Log 保证持久性与崩溃恢复",
+        "weight": 25,
+        "keywords": [
+          "Redo Log",
+          "WAL",
+          "持久性",
+          "崩溃恢复"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "Undo Log 支撑回滚与 MVCC",
+        "weight": 25,
+        "keywords": [
+          "Undo Log",
+          "回滚",
+          "原子性",
+          "MVCC"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "Binlog 归档、主从复制与格式",
+        "weight": 25,
+        "keywords": [
+          "Binlog",
+          "主从复制",
+          "ROW",
+          "归档"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "两阶段提交保障日志一致",
+        "weight": 25,
+        "keywords": [
+          "两阶段提交",
+          "prepare",
+          "commit",
+          "一致性"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mysql-08",
+    "tag": "mysql",
+    "difficulty": "MID",
+    "title": "InnoDB Buffer Pool 与刷盘机制",
+    "text": "InnoDB 的 Buffer Pool 如何通过改进 LRU 防止全表扫描污染缓存？请解释 Change Buffer、Checkpoint 与 Doublewrite 的作用。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "冷热分离 LRU 与预读失效治理",
+        "weight": 25,
+        "keywords": [
+          "Buffer Pool",
+          "LRU",
+          "young",
+          "old"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "Change Buffer 合并非唯一二级索引写",
+        "weight": 25,
+        "keywords": [
+          "Change Buffer",
+          "二级索引",
+          "随机IO",
+          "唯一索引"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "脏页刷盘与 Checkpoint 机制",
+        "weight": 25,
+        "keywords": [
+          "脏页",
+          "Checkpoint",
+          "flush",
+          "抖动"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "Doublewrite 防止部分页写损坏",
+        "weight": 25,
+        "keywords": [
+          "Doublewrite",
+          "半页写",
+          "16KB",
+          "恢复"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mysql-09",
+    "tag": "mysql",
+    "difficulty": "MID",
+    "title": "MySQL 主从复制与延迟治理",
+    "text": "描述 MySQL 主从复制（dump / IO / SQL 线程）的工作流程。生产环境中主从同步延迟如何产生，又有哪些读一致性与加速同步的治理方案？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "三线程与 Relay Log 同步链路",
+        "weight": 25,
+        "keywords": [
+          "Binlog",
+          "IO线程",
+          "Relay Log",
+          "SQL线程"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "延迟成因与大事务/单线程瓶颈",
+        "weight": 25,
+        "keywords": [
+          "大事务",
+          "锁等待",
+          "硬件",
+          "延迟"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "并行复制与半同步提升实时性",
+        "weight": 25,
+        "keywords": [
+          "并行复制",
+          "组提交",
+          "半同步",
+          "WriteSet"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "业务侧强制主库读与缓存过渡",
+        "weight": 25,
+        "keywords": [
+          "强制主库",
+          "读写分离",
+          "GTID",
+          "二次查询"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mysql-10",
+    "tag": "mysql",
+    "difficulty": "SENIOR",
+    "title": "大表分库分表与平滑迁移",
+    "text": "单表数据量逼近千万或上亿时，什么情况下该优先考虑分区/冷热归档而不是直接分库分表？若必须分库分表，如何选择分片键、解决跨分片查询并完成在线双写迁移？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "先做索引、归档与垂直拆分评估",
+        "weight": 25,
+        "keywords": [
+          "归档",
+          "冷热分离",
+          "垂直拆分",
+          "过度设计"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "分片键选择与数据倾斜规避",
+        "weight": 25,
+        "keywords": [
+          "分片键",
+          "哈希",
+          "范围",
+          "热点倾斜"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "跨分片聚合、分页与基因法",
+        "weight": 25,
+        "keywords": [
+          "基因法",
+          "ES",
+          "异构索引",
+          "跨分片"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "双写、全量增量同步与灰度切流",
+        "weight": 25,
+        "keywords": [
+          "双写",
+          "对账",
+          "binlog",
+          "灰度切换"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "redis-07",
+    "tag": "redis",
+    "difficulty": "JUNIOR",
+    "title": "RDB、AOF 与混合持久化",
+    "text": "对比 Redis 的 RDB 快照与 AOF 日志持久化机制的优缺点，说明 bgsave 的写时复制风险以及 Redis 4.0+ 混合持久化的优势。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "RDB 二进制快照与恢复速度",
+        "weight": 25,
+        "keywords": [
+          "RDB",
+          "bgsave",
+          "快照",
+          "数据丢失"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "fork 阻塞与写时复制内存膨胀",
+        "weight": 25,
+        "keywords": [
+          "fork",
+          "COW",
+          "写时复制",
+          "阻塞"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "AOF 三种刷盘策略与重写机制",
+        "weight": 25,
+        "keywords": [
+          "AOF",
+          "everysec",
+          "rewrite",
+          "追加"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "混合持久化结合快速重启与低丢失",
+        "weight": 25,
+        "keywords": [
+          "混合持久化",
+          "aof-use-rdb-preamble",
+          "恢复",
+          "增量"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "redis-08",
+    "tag": "redis",
+    "difficulty": "MID",
+    "title": "Redis 主从、哨兵与 Cluster 架构",
+    "text": "请比较 Redis 主从复制、Sentinel 哨兵和 Cluster 集群分别解决什么问题，解释 Hash Slot 分片原理与脑裂导致数据丢失的风险。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "主从全量与增量复制（repl_backlog）",
+        "weight": 25,
+        "keywords": [
+          "全量同步",
+          "增量同步",
+          "offset",
+          "积压缓冲区"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "哨兵主观下线、客观下线与选主",
+        "weight": 25,
+        "keywords": [
+          "Sentinel",
+          "主观下线",
+          "客观下线",
+          "故障转移"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "Cluster 16384 槽位与重定向路由",
+        "weight": 25,
+        "keywords": [
+          "16384",
+          "CRC16",
+          "MOVED",
+          "ASK"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "脑裂风险与 min-replicas 防护",
+        "weight": 25,
+        "keywords": [
+          "脑裂",
+          "min-replicas",
+          "异步复制",
+          "数据丢失"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "redis-09",
+    "tag": "redis",
+    "difficulty": "MID",
+    "title": "过期删除、内存淘汰与渐进 Rehash",
+    "text": "Redis 如何清理过期 Key？当内存达到 maxmemory 上限时有哪些淘汰策略？另外，dict 哈希表为什么需要渐进式 Rehash？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "惰性删除与定期随机抽样删除",
+        "weight": 25,
+        "keywords": [
+          "惰性删除",
+          "定期删除",
+          "过期",
+          "CPU"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "八种内存淘汰策略与近似 LRU/LFU",
+        "weight": 25,
+        "keywords": [
+          "maxmemory",
+          "LRU",
+          "LFU",
+          "noeviction"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "渐进式 Rehash 双哈希表迁移",
+        "weight": 25,
+        "keywords": [
+          "Rehash",
+          "ht[0]",
+          "ht[1]",
+          "渐进"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "迁移期间读写定位与单线程防卡顿",
+        "weight": 25,
+        "keywords": [
+          "单线程",
+          "阻塞",
+          "查两张表",
+          "写新表"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "redis-10",
+    "tag": "redis",
+    "difficulty": "SENIOR",
+    "title": "Redis 大 Key 发现与平滑治理",
+    "text": "什么规模的 Key 算大 Key？大 Key 会对单线程响应、主从同步和集群分片造成什么危害？在线上如何无阻塞地发现、拆分和删除大 Key？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "大 Key 判定标准与典型场景",
+        "weight": 25,
+        "keywords": [
+          "大Key",
+          "String",
+          "集合元素",
+          "序列化"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "危害：主线程阻塞、带宽打满与倾斜",
+        "weight": 25,
+        "keywords": [
+          "阻塞",
+          "带宽",
+          "分片倾斜",
+          "OOM"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "发现手段：--bigkeys、SCAN 与 RDB 离线分析",
+        "weight": 25,
+        "keywords": [
+          "bigkeys",
+          "SCAN",
+          "MEMORY USAGE",
+          "离线分析"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "治理：拆分打散、UNLINK 与分批删除",
+        "weight": 25,
+        "keywords": [
+          "拆分",
+          "UNLINK",
+          "hscan",
+          "异步删除"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mq-01",
+    "tag": "mq",
+    "difficulty": "JUNIOR",
+    "title": "消息队列核心价值与组件选型",
+    "text": "业务系统中引入消息队列主要解决什么问题？请从吞吐量、延迟、功能特性和运维成本维度对比 Kafka、RocketMQ 与 RabbitMQ 的选型依据。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "异步、解耦与削峰填谷价值",
+        "weight": 25,
+        "keywords": [
+          "异步",
+          "解耦",
+          "削峰",
+          "吞吐"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "引入代价：可用性、一致性与复杂度",
+        "weight": 25,
+        "keywords": [
+          "最终一致性",
+          "可用性",
+          "排查",
+          "复杂度"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "Kafka 与 RocketMQ 的场景侧重",
+        "weight": 25,
+        "keywords": [
+          "Kafka",
+          "日志",
+          "RocketMQ",
+          "事务消息"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "RabbitMQ 低延迟路由与选型结论",
+        "weight": 25,
+        "keywords": [
+          "RabbitMQ",
+          "Exchange",
+          "延迟",
+          "运维"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mq-02",
+    "tag": "mq",
+    "difficulty": "JUNIOR",
+    "title": "消息不丢失的全链路可靠性保障",
+    "text": "从生产者发送、Broker 存储到消费者处理三个阶段，消息分别可能在什么环节丢失？应如何逐段加固确保至少一次投递？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "生产端确认回调与本地兜底",
+        "weight": 25,
+        "keywords": [
+          "ACK",
+          "Confirm",
+          "重试",
+          "本地消息表"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "Broker 持久化刷盘与多副本同步",
+        "weight": 25,
+        "keywords": [
+          "刷盘",
+          "副本",
+          "acks=all",
+          "min.insync.replicas"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "消费端手动提交位点与先业务后 ACK",
+        "weight": 25,
+        "keywords": [
+          "手动ACK",
+          "commit",
+          "自动提交",
+          "业务成功"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "可靠性与吞吐延迟的权衡",
+        "weight": 25,
+        "keywords": [
+          "性能",
+          "同步刷盘",
+          "异步",
+          "监控告警"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mq-03",
+    "tag": "mq",
+    "difficulty": "JUNIOR",
+    "title": "消费幂等与防重复消费设计",
+    "text": "为什么消息队列几乎不可避免会出现重复消费？在订单支付、积分发放等核心业务中，消费端如何设计可靠的幂等方案？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "重复消费常见诱因",
+        "weight": 25,
+        "keywords": [
+          "网络超时",
+          "重试",
+          "Rebalance",
+          "at-least-once"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "数据库唯一约束或去重表方案",
+        "weight": 25,
+        "keywords": [
+          "唯一索引",
+          "去重表",
+          "业务单号",
+          "原子"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "状态机条件更新与乐观锁",
+        "weight": 25,
+        "keywords": [
+          "状态机",
+          "CAS",
+          "版本号",
+          "update"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "Redis 防重边界与数据库兜底",
+        "weight": 25,
+        "keywords": [
+          "Redis",
+          "SETNX",
+          "持久化",
+          "最终兜底"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mq-04",
+    "tag": "mq",
+    "difficulty": "MID",
+    "title": "顺序消息原理与局部有序取舍",
+    "text": "如何保证订单创建、支付、取消等事件按顺序消费？解释全局有序与局部有序的区别，并分析顺序消费遇到单条异常消息时的阻塞风险。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "按业务 Key 哈希路由到同一队列/分区",
+        "weight": 25,
+        "keywords": [
+          "哈希",
+          "分区",
+          "Queue",
+          "业务Key"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "单队列单线程顺序消费与并发限制",
+        "weight": 25,
+        "keywords": [
+          "单线程",
+          "局部有序",
+          "全局有序",
+          "吞吐"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "发送端同步顺序发送防止乱序",
+        "weight": 25,
+        "keywords": [
+          "同步发送",
+          "max.in.flight",
+          "重试乱序",
+          "顺序"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "消费失败重试策略与毒丸消息隔离",
+        "weight": 25,
+        "keywords": [
+          "阻塞",
+          "毒丸",
+          "死信",
+          "人工介入"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mq-05",
+    "tag": "mq",
+    "difficulty": "MID",
+    "title": "延迟消息与定时任务选型",
+    "text": "订单 30 分钟超时未支付自动关闭，有哪些常见实现方案？请对比 RocketMQ 延迟消息、时间轮、Redis ZSet 与分布式定时任务的优缺点。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "MQ 延迟级别/任意时间延迟机制",
+        "weight": 25,
+        "keywords": [
+          "延迟消息",
+          "时间轮",
+          "RocketMQ",
+          "死信"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "数据库扫表定时任务的瓶颈",
+        "weight": 25,
+        "keywords": [
+          "定时任务",
+          "扫表",
+          "时效性",
+          "数据库压力"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "Redis ZSet 轮询的可靠性边界",
+        "weight": 25,
+        "keywords": [
+          "ZSet",
+          "持久化",
+          "丢失",
+          "轮询"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "高并发业务推荐组合与状态校验",
+        "weight": 25,
+        "keywords": [
+          "状态校验",
+          "幂等",
+          "兜底对账",
+          "并发"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mq-06",
+    "tag": "mq",
+    "difficulty": "MID",
+    "title": "消费重试退避与死信队列设计",
+    "text": "当下游数据库短暂抖动或消息格式异常导致消费失败时，应该如何设计重试策略、退避间隔与死信队列（DLQ）的告警重放机制？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "区分可重试异常与不可重试异常",
+        "weight": 25,
+        "keywords": [
+          "瞬时故障",
+          "业务异常",
+          "反序列化",
+          "分类"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "指数退避与最大重试次数限制",
+        "weight": 25,
+        "keywords": [
+          "退避",
+          "重试队列",
+          "次数上限",
+          "雪崩"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "死信队列隔离与上下文保留",
+        "weight": 25,
+        "keywords": [
+          "死信队列",
+          "DLQ",
+          "错误原因",
+          "隔离"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "告警监控与人工修复后幂等重放",
+        "weight": 25,
+        "keywords": [
+          "告警",
+          "重放",
+          "回放",
+          "幂等"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mq-07",
+    "tag": "mq",
+    "difficulty": "MID",
+    "title": "Kafka 高吞吐底层核心原理",
+    "text": "Kafka 为什么在基于磁盘存储的情况下仍能实现百万级 TPS？请从存储结构、操作系统缓存、网络传输和批量压缩四个方面说明。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "磁盘顺序追加写与分区并行度",
+        "weight": 25,
+        "keywords": [
+          "顺序写",
+          "Partition",
+          "分段",
+          "并发"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "充分利用操作系统 Page Cache 页缓存",
+        "weight": 25,
+        "keywords": [
+          "Page Cache",
+          "页缓存",
+          "JVM堆",
+          "GC"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "sendfile 零拷贝减少拷贝与上下文切换",
+        "weight": 25,
+        "keywords": [
+          "零拷贝",
+          "sendfile",
+          "内核态",
+          "DMA"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "批量打包发送与端到端压缩",
+        "weight": 25,
+        "keywords": [
+          "batch",
+          "linger.ms",
+          "压缩",
+          "LZ4"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mq-08",
+    "tag": "mq",
+    "difficulty": "SENIOR",
+    "title": "百万级消息积压应急与架构治理",
+    "text": "生产环境某核心 Topic 突然出现百万级消息积压且告警持续上升，你会按怎样的排查步骤定位根因？如果消费者已经满载，如何快速安全地清理积压？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "先定位根因：上游突增还是下游变慢",
+        "weight": 25,
+        "keywords": [
+          "消费耗时",
+          "监控",
+          "下游RT",
+          "流量突增"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "修复慢消费/死锁或先降级非核心逻辑",
+        "weight": 25,
+        "keywords": [
+          "降级",
+          "慢SQL",
+          "死锁",
+          "止血"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "临时扩容队列/转发新 Topic 并发消化",
+        "weight": 25,
+        "keywords": [
+          "临时Topic",
+          "扩容",
+          "分区数",
+          "转发"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "事后压测、限流隔离与批量消费优化",
+        "weight": 25,
+        "keywords": [
+          "批量消费",
+          "资源隔离",
+          "限流",
+          "告警阈值"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mq-09",
+    "tag": "mq",
+    "difficulty": "SENIOR",
+    "title": "RocketMQ 事务消息实现原理",
+    "text": "请画出 RocketMQ 事务消息（Half Message）的完整交互流程，解释回查机制解决什么异常，并对比它与“本地消息表 + 定时扫表”方案的取舍。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "发送半消息对消费者不可见",
+        "weight": 25,
+        "keywords": [
+          "半消息",
+          "Half",
+          "不可见",
+          "Broker"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "本地事务执行后提交 Commit/Rollback",
+        "weight": 25,
+        "keywords": [
+          "本地事务",
+          "Commit",
+          "Rollback",
+          "二阶段"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "超时未决触发 Broker 事务状态回查",
+        "weight": 25,
+        "keywords": [
+          "回查",
+          "事务表",
+          "超时",
+          "幂等"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "与本地消息表的侵入性与可靠性对比",
+        "weight": 25,
+        "keywords": [
+          "本地消息表",
+          "MQ强依赖",
+          "耦合",
+          "通用性"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mq-10",
+    "tag": "mq",
+    "difficulty": "SENIOR",
+    "title": "Kafka ISR、HW 与 Rebalance 抖动治理",
+    "text": "解释 Kafka 中 AR、ISR、HW 与 LEO 如何协作保证副本一致性；为什么消费者组频繁 Rebalance 会导致“消费停顿和重复消费”，如何调优？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "ISR 同步副本集合与 Leader 选举",
+        "weight": 25,
+        "keywords": [
+          "ISR",
+          "AR",
+          "Leader",
+          "unclean"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "HW 高水位与 LEO 控制可见与截断",
+        "weight": 25,
+        "keywords": [
+          "HW",
+          "LEO",
+          "Leader Epoch",
+          "数据截断"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "Rebalance 触发条件与 STW 消费停顿",
+        "weight": 25,
+        "keywords": [
+          "Rebalance",
+          "心跳",
+          "max.poll.interval",
+          "重复消费"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "增量协作再均衡与静态成员优化",
+        "weight": 25,
+        "keywords": [
+          "CooperativeSticky",
+          "静态成员",
+          "消费超时",
+          "调优"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "distributed-01",
+    "tag": "distributed",
+    "difficulty": "JUNIOR",
+    "title": "CAP 定理与 BASE 理论实践",
+    "text": "请解释分布式系统中的 CAP 定理与 BASE 理论。为什么说网络分区（P）几乎不可避免，请举出实际中间件（如 ZooKeeper、Nacos、Eureka）在 CP 与 AP 间的选择。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "C、A、P 准确含义与分区必然性",
+        "weight": 25,
+        "keywords": [
+          "一致性",
+          "可用性",
+          "分区容错",
+          "网络分区"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "CP 与 AP 在故障时的行为差异",
+        "weight": 25,
+        "keywords": [
+          "拒绝写",
+          "降级",
+          "旧数据",
+          "脑裂"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "BASE 理论与最终一致性思想",
+        "weight": 25,
+        "keywords": [
+          "BASE",
+          "基本可用",
+          "软状态",
+          "最终一致"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "真实组件案例（ZK/Raft vs Eureka/Nacos）",
+        "weight": 25,
+        "keywords": [
+          "ZooKeeper",
+          "Nacos",
+          "Eureka",
+          "Raft"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "distributed-02",
+    "tag": "distributed",
+    "difficulty": "JUNIOR",
+    "title": "服务注册与发现核心机制",
+    "text": "微服务架构中服务注册中心（如 Nacos、Eureka）是如何管理服务实例上下线的？如果注册中心短暂不可用，已有的服务调用还能继续吗？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "服务注册、心跳续约与健康检查",
+        "weight": 25,
+        "keywords": [
+          "注册",
+          "心跳",
+          "健康检查",
+          "临时实例"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "服务发现推送/拉取与本地缓存",
+        "weight": 25,
+        "keywords": [
+          "拉取",
+          "推送",
+          "本地缓存",
+          "订阅"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "注册中心宕机容错与保护阈值",
+        "weight": 25,
+        "keywords": [
+          "缓存兜底",
+          "保护阈值",
+          "自我保护",
+          "雪崩"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "优雅下线避免流量打到关闭节点",
+        "weight": 25,
+        "keywords": [
+          "优雅下线",
+          "注销",
+          "graceful",
+          "滚动发布"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "distributed-03",
+    "tag": "distributed",
+    "difficulty": "JUNIOR",
+    "title": "负载均衡策略与客户端路由",
+    "text": "对比服务端负载均衡（如 Nginx）与客户端负载均衡（如 Spring Cloud LoadBalancer / Dubbo）的差异，并说明常见路由算法适用场景。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "服务端代理 vs 客户端直连架构差异",
+        "weight": 25,
+        "keywords": [
+          "Nginx",
+          "客户端",
+          "无单点",
+          "跳数"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "轮询、加权轮询与最小活跃数",
+        "weight": 25,
+        "keywords": [
+          "轮询",
+          "加权",
+          "最小活跃",
+          "异构机器"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "一致性哈希解决有状态/缓存命中",
+        "weight": 25,
+        "keywords": [
+          "一致性哈希",
+          "虚拟节点",
+          "缓存命中",
+          "倾斜"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "同机房优先与灰度标签路由",
+        "weight": 25,
+        "keywords": [
+          "同机房",
+          "就近路由",
+          "灰度",
+          "标签"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "distributed-04",
+    "tag": "distributed",
+    "difficulty": "MID",
+    "title": "常见限流算法与分布式限流",
+    "text": "对比固定窗口、滑动窗口、漏桶和令牌桶四种限流算法的原理与突发流量表现。在多实例集群中如何实现精准且高性能的分布式限流？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "固定窗口临界突刺与滑动窗口改进",
+        "weight": 25,
+        "keywords": [
+          "固定窗口",
+          "临界",
+          "滑动窗口",
+          "精度"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "漏桶平滑整形 vs 令牌桶允许适度突发",
+        "weight": 25,
+        "keywords": [
+          "漏桶",
+          "令牌桶",
+          "突发",
+          "平滑"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "Redis + Lua 保证集群原子计数",
+        "weight": 25,
+        "keywords": [
+          "Redis",
+          "Lua",
+          "原子性",
+          "集群限流"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "网关层与单机热点降级分层防护",
+        "weight": 25,
+        "keywords": [
+          "网关",
+          "令牌预取",
+          "本地限流",
+          "快速失败"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "distributed-05",
+    "tag": "distributed",
+    "difficulty": "MID",
+    "title": "熔断、降级与舱壁隔离",
+    "text": "微服务调用链路中如何防止单个下游慢接口拖垮整个系统？请结合断路器状态机、线程池/信号量隔离以及业务有损降级说明设计思路。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "断路器关闭、打开、半开状态转换",
+        "weight": 25,
+        "keywords": [
+          "熔断",
+          "半开",
+          "失败率",
+          "慢调用"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "舱壁隔离（线程池 vs 信号量）取舍",
+        "weight": 25,
+        "keywords": [
+          "线程池隔离",
+          "信号量",
+          "上下文切换",
+          "超时控制"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "合理设置超时与禁止无节制重试",
+        "weight": 25,
+        "keywords": [
+          "超时",
+          "重试风暴",
+          "级联故障",
+          "雪崩"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "有损降级与兜底返回值设计",
+        "weight": 25,
+        "keywords": [
+          "降级",
+          "默认值",
+          "缓存兜底",
+          "核心优先"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "distributed-06",
+    "tag": "distributed",
+    "difficulty": "MID",
+    "title": "分布式事务常见方案选型",
+    "text": "下单同时涉及订单库、库存库和优惠券服务，你会如何对比 2PC/XA、Seata AT、TCC、Saga 和基于消息的最终一致性方案并做出选型？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "强一致 2PC/XA 的锁持有与性能瓶颈",
+        "weight": 25,
+        "keywords": [
+          "2PC",
+          "XA",
+          "阻塞",
+          "协调者"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "Seata AT 二阶段异步删除与全局锁",
+        "weight": 25,
+        "keywords": [
+          "Seata",
+          "AT",
+          "undo_log",
+          "全局锁"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "TCC Try-Confirm-Cancel 与空回滚/悬挂",
+        "weight": 25,
+        "keywords": [
+          "TCC",
+          "空回滚",
+          "幂等",
+          "悬挂"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "高并发优先最终一致性与对账兜底",
+        "weight": 25,
+        "keywords": [
+          "最终一致",
+          "本地消息表",
+          "对账",
+          "补偿"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "distributed-07",
+    "tag": "distributed",
+    "difficulty": "MID",
+    "title": "分布式唯一 ID 与雪花算法",
+    "text": "为什么分库分表场景不适合直接用数据库自增主键或无序 UUID？请解释雪花算法（Snowflake）的 64 位结构，以及如何应对时钟回拨与机器号分配问题。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "自增单点与 UUID 随机写页分裂问题",
+        "weight": 25,
+        "keywords": [
+          "UUID",
+          "页分裂",
+          "递增",
+          "索引"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "雪花算法位划分与高并发吞吐",
+        "weight": 25,
+        "keywords": [
+          "时间戳",
+          "机器ID",
+          "序列号",
+          "64位"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "时钟回拨检测与应对策略",
+        "weight": 25,
+        "keywords": [
+          "时钟回拨",
+          "等待",
+          "扩展位",
+          "报错"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "号段模式（Leaf）与 WorkerId 自动托管",
+        "weight": 25,
+        "keywords": [
+          "号段",
+          "双Buffer",
+          "ZooKeeper",
+          "WorkerId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "distributed-08",
+    "tag": "distributed",
+    "difficulty": "SENIOR",
+    "title": "API 网关设计、鉴权与灰度发布",
+    "text": "请设计一个面向微服务的 API 网关：说明异步非阻塞模型（如 Spring Cloud Gateway）的线程注意事项、JWT 与 Session 鉴权权衡，以及如何支持全链路灰度发布。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "响应式网关模型与禁止阻塞 IO",
+        "weight": 25,
+        "keywords": [
+          "Netty",
+          "WebFlux",
+          "非阻塞",
+          "线程饥饿"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "统一鉴权、JWT 撤销与上游身份透传",
+        "weight": 25,
+        "keywords": [
+          "鉴权",
+          "JWT",
+          "吊销",
+          "防伪造"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "网关限流、熔断与协议聚合边界",
+        "weight": 25,
+        "keywords": [
+          "限流",
+          "路由",
+          "超时",
+          "高可用"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "灰度流量染色与全链路标传递",
+        "weight": 25,
+        "keywords": [
+          "灰度",
+          "染色",
+          "Header",
+          "版本路由"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "distributed-09",
+    "tag": "distributed",
+    "difficulty": "SENIOR",
+    "title": "RPC 框架底层原理与通信优化",
+    "text": "如果让你从零设计一个轻量 Java RPC 框架（类似 Dubbo/gRPC），核心包含哪些分层模块？请说明动态代理、私有协议帧、序列化选型以及长连接多路复用如何实现。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "透明远程调用：动态代理与服务目录",
+        "weight": 25,
+        "keywords": [
+          "动态代理",
+          "注册中心",
+          "路由",
+          "集群容错"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "私有协议头设计（魔数、长度、请求ID）",
+        "weight": 25,
+        "keywords": [
+          "魔数",
+          "协议头",
+          "请求ID",
+          "粘包"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "序列化协议对比（Protobuf/Hessian/JSON）",
+        "weight": 25,
+        "keywords": [
+          "序列化",
+          "Protobuf",
+          "体积",
+          "兼容性"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "Netty 长连接、心跳与异步 Future 匹配",
+        "weight": 25,
+        "keywords": [
+          "长连接",
+          "多路复用",
+          "CompletableFuture",
+          "心跳"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "distributed-10",
+    "tag": "distributed",
+    "difficulty": "SENIOR",
+    "title": "高并发秒杀系统分层架构设计",
+    "text": "设计一个支持十万级 QPS 瞬时抢购的秒杀系统，请按流量漏斗逐层说明前端、网关、缓存预扣、异步下单、防超卖与防刷的关键设计。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "动静分离、CDN 与按钮防重削峰",
+        "weight": 25,
+        "keywords": [
+          "动静分离",
+          "CDN",
+          "验证码",
+          "限流"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "Redis + Lua 原子预扣库存防超卖",
+        "weight": 25,
+        "keywords": [
+          "Redis",
+          "Lua",
+          "预扣库存",
+          "超卖"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "MQ 异步削峰创建订单与数据库乐观锁",
+        "weight": 25,
+        "keywords": [
+          "MQ",
+          "异步下单",
+          "削峰",
+          "唯一索引"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "库存回补、少卖治理与黄牛风控",
+        "weight": 25,
+        "keywords": [
+          "库存回补",
+          "超时释放",
+          "一人一单",
+          "风控"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "network-01",
+    "tag": "network",
+    "difficulty": "JUNIOR",
+    "title": "TCP 三次握手、四次挥手与 TIME_WAIT",
+    "text": "为什么 TCP 建立连接需要三次握手而断开需要四次挥手？服务端出现大量 TIME_WAIT 或 CLOSE_WAIT 分别意味着什么，应该如何排查处理？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "三次握手同步初始序列号并防止历史失效连接",
+        "weight": 25,
+        "keywords": [
+          "三次握手",
+          "ISN",
+          "历史连接",
+          "SYN"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "四次挥手因全双工需要双方独立关闭",
+        "weight": 25,
+        "keywords": [
+          "四次挥手",
+          "全双工",
+          "FIN",
+          "ACK"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "TIME_WAIT 2MSL 作用与端口耗尽优化",
+        "weight": 25,
+        "keywords": [
+          "TIME_WAIT",
+          "2MSL",
+          "短连接",
+          "连接池"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "CLOSE_WAIT 指向应用未及时关闭连接泄漏",
+        "weight": 25,
+        "keywords": [
+          "CLOSE_WAIT",
+          "连接泄漏",
+          "close",
+          "排查"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "network-02",
+    "tag": "network",
+    "difficulty": "JUNIOR",
+    "title": "HTTP/1.1、HTTP/2 与 HTTP/3 演进",
+    "text": "梳理 HTTP/1.1 到 HTTP/2 再到 HTTP/3（QUIC）分别解决了哪些核心性能瓶颈，为什么 HTTP/2 依然存在队头阻塞？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "HTTP/1.1 长连接与文本队头阻塞",
+        "weight": 25,
+        "keywords": [
+          "Keep-Alive",
+          "队头阻塞",
+          "管线化",
+          "首部冗余"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "HTTP/2 二进制分帧、多路复用与 HPACK",
+        "weight": 25,
+        "keywords": [
+          "二进制分帧",
+          "多路复用",
+          "HPACK",
+          "流"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "TCP 层丢包导致 HTTP/2 依然队头阻塞",
+        "weight": 25,
+        "keywords": [
+          "TCP丢包",
+          "传输层",
+          "阻塞",
+          "重传"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "HTTP/3 基于 UDP/QUIC 实现 0-RTT 与连接迁移",
+        "weight": 25,
+        "keywords": [
+          "QUIC",
+          "UDP",
+          "0-RTT",
+          "连接迁移"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "network-03",
+    "tag": "network",
+    "difficulty": "JUNIOR",
+    "title": "HTTPS 与 TLS 握手安全原理",
+    "text": "HTTPS 为什么同时使用非对称加密和对称加密？请说明 TLS 握手的核心流程、数字证书（CA）如何防止中间人攻击，以及 TLS 1.3 的性能改进。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "混合加密兼顾密钥交换安全与传输性能",
+        "weight": 25,
+        "keywords": [
+          "非对称加密",
+          "对称加密",
+          "会话密钥",
+          "性能"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "CA 证书链与数字签名防中间人篡改",
+        "weight": 25,
+        "keywords": [
+          "CA",
+          "数字证书",
+          "签名",
+          "中间人"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "握手协商算法、摘要校验完整性",
+        "weight": 25,
+        "keywords": [
+          "ECDHE",
+          "前向保密",
+          "摘要",
+          "握手"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "TLS 1.3 精简套件实现 1-RTT 握手",
+        "weight": 25,
+        "keywords": [
+          "TLS 1.3",
+          "1-RTT",
+          "0-RTT",
+          "安全"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "network-04",
+    "tag": "network",
+    "difficulty": "MID",
+    "title": "Linux IO 多路复用 select/poll/epoll",
+    "text": "解释阻塞 IO、非阻塞 IO 与 IO 多路复用的本质区别，对比 select、poll 与 epoll 在底层数据结构、时间复杂度和触发模式（LT/ET）上的差异。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "单线程监听大量连接减少线程切换开销",
+        "weight": 25,
+        "keywords": [
+          "IO多路复用",
+          "文件描述符",
+          "上下文切换",
+          "C10K"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "select/poll 线性扫描与 fd 拷贝瓶颈",
+        "weight": 25,
+        "keywords": [
+          "select",
+          "1024",
+          "O(n)",
+          "拷贝"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "epoll 红黑树管理与就绪链表回调",
+        "weight": 25,
+        "keywords": [
+          "epoll",
+          "红黑树",
+          "就绪链表",
+          "O(1)"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "LT 水平触发与 ET 边缘触发的使用差异",
+        "weight": 25,
+        "keywords": [
+          "LT",
+          "ET",
+          "非阻塞",
+          "读空"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "network-05",
+    "tag": "network",
+    "difficulty": "MID",
+    "title": "Netty 主从 Reactor 线程模型",
+    "text": "Netty 为什么被广泛用于构建高性能 Java 网络框架？请解释 BossGroup/WorkerGroup 的主从 Reactor 协作方式、ChannelPipeline 责任链及堆外内存池优化。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "Boss 接收连接与 Worker 负责读写事件",
+        "weight": 25,
+        "keywords": [
+          "BossGroup",
+          "WorkerGroup",
+          "EventLoop",
+          "Reactor"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "单 Channel 绑定单 EventLoop 避免并发锁",
+        "weight": 25,
+        "keywords": [
+          "串行",
+          "无锁",
+          "EventLoop",
+          "绑定"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "Pipeline 责任链与耗时业务线程隔离",
+        "weight": 25,
+        "keywords": [
+          "Pipeline",
+          "Handler",
+          "业务线程池",
+          "阻塞"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "PooledByteBuf 堆外内存池与引用计数",
+        "weight": 25,
+        "keywords": [
+          "ByteBuf",
+          "内存池",
+          "堆外内存",
+          "release"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "network-06",
+    "tag": "network",
+    "difficulty": "MID",
+    "title": "TCP 粘包拆包与 Netty 编解码",
+    "text": "为什么基于 TCP 的通信会出现粘包和拆包现象？在 Netty 中有哪些标准解法，设计自定义二进制协议时应注意什么？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "TCP 面向字节流无消息边界与缓冲区机制",
+        "weight": 25,
+        "keywords": [
+          "字节流",
+          "无边界",
+          "MSS",
+          "Nagle"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "固定长度、分隔符与长度字段解码器",
+        "weight": 25,
+        "keywords": [
+          "LengthFieldBasedFrameDecoder",
+          "分隔符",
+          "定长",
+          "解码器"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "自定义协议魔数、版本号与最大帧长防护",
+        "weight": 25,
+        "keywords": [
+          "魔数",
+          "长度字段",
+          "OOM",
+          "非法包"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "结合空闲检测与心跳维持长连接活性",
+        "weight": 25,
+        "keywords": [
+          "IdleStateHandler",
+          "心跳",
+          "超时断开",
+          "重连"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "network-07",
+    "tag": "network",
+    "difficulty": "MID",
+    "title": "TCP 流量控制与拥塞控制机制",
+    "text": "对比 TCP 的流量控制（滑动窗口）与拥塞控制分别保护的对象和机制，说明慢启动、拥塞避免、快重传与快恢复如何协同工作。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "滑动窗口根据接收方缓冲能力动态限速",
+        "weight": 25,
+        "keywords": [
+          "流量控制",
+          "滑动窗口",
+          "接收窗口",
+          "rwnd"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "拥塞窗口保护公网链路防止拥塞崩溃",
+        "weight": 25,
+        "keywords": [
+          "拥塞控制",
+          "cwnd",
+          "min",
+          "丢包"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "慢启动指数增长与拥塞避免线性增长",
+        "weight": 25,
+        "keywords": [
+          "慢启动",
+          "ssthresh",
+          "拥塞避免",
+          "线性"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "快重传三次冗余 ACK 与快恢复机制",
+        "weight": 25,
+        "keywords": [
+          "快重传",
+          "快恢复",
+          "超时重传",
+          "RTT"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "network-08",
+    "tag": "network",
+    "difficulty": "SENIOR",
+    "title": "零拷贝机制及其在 Java 中的应用",
+    "text": "传统 read + write 文件传输经过几次拷贝和上下文切换？对比 mmap + write、sendfile 及带 Scatter/Gather 的零拷贝，并举例 Java/Kafka/Netty 中的真实用法。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "传统 IO 四次拷贝与四次上下文切换",
+        "weight": 25,
+        "keywords": [
+          "内核态",
+          "用户态",
+          "拷贝",
+          "上下文切换"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "mmap 内存映射共享缓冲区与缺页特点",
+        "weight": 25,
+        "keywords": [
+          "mmap",
+          "MappedByteBuffer",
+          "RocketMQ",
+          "内存映射"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "sendfile 与 DMA Scatter/Gather 避免 CPU 拷贝",
+        "weight": 25,
+        "keywords": [
+          "sendfile",
+          "DMA",
+          "transferTo",
+          "Kafka"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "Netty CompositeByteBuf 等用户态零拷贝",
+        "weight": 25,
+        "keywords": [
+          "CompositeByteBuf",
+          "slice",
+          "堆外内存",
+          "DirectBuffer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "network-09",
+    "tag": "network",
+    "difficulty": "SENIOR",
+    "title": "HTTP 连接池、超时与重试级联风险",
+    "text": "高并发微服务间通过 HTTP/OkHttp/RestClient 调用时，连接池参数、连接超时、读取超时和自动重试配置不当会引发什么故障？如何给出合理的生产配置原则？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "连接池过小排队、过大耗尽句柄与内存",
+        "weight": 25,
+        "keywords": [
+          "连接池",
+          "maxTotal",
+          "route",
+          "连接泄漏"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "区分 connectTimeout、readTimeout 与总预算",
+        "weight": 25,
+        "keywords": [
+          "connectTimeout",
+          "readTimeout",
+          "超时预算",
+          "快速失败"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "非幂等接口重试与链路放大重试风暴",
+        "weight": 25,
+        "keywords": [
+          "幂等",
+          "重试风暴",
+          "退避",
+          "熔断"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "长连接空闲保活与对端静默断连处理",
+        "weight": 25,
+        "keywords": [
+          "Keep-Alive",
+          "半开连接",
+          "evict",
+          "监控指标"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "network-10",
+    "tag": "network",
+    "difficulty": "SENIOR",
+    "title": "Linux 线上网络与系统排障实战",
+    "text": "线上 Java 服务响应突然变慢且部分请求超时，但应用日志没有明显异常堆栈。请给出从负载、CPU/IO、连接状态到抓包定位的系统化 Linux 排查思路与常用命令。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "先看整体指标：负载、CPU、内存与磁盘 IO",
+        "weight": 25,
+        "keywords": [
+          "uptime",
+          "top",
+          "vmstat",
+          "iostat"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "排查网络连接状态、全连接队列与端口耗尽",
+        "weight": 25,
+        "keywords": [
+          "ss",
+          "netstat",
+          "TIME_WAIT",
+          "backlog"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "抓包分析握手慢、丢包重传或上游超时",
+        "weight": 25,
+        "keywords": [
+          "tcpdump",
+          "Wireshark",
+          "重传",
+          "RT"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "结合 JVM 线程与 GC 指标交叉验证",
+        "weight": 25,
+        "keywords": [
+          "jstack",
+          "jstat",
+          "文件句柄",
+          "ulimit"
+        ]
+      }
+    ]
   }
 ]
