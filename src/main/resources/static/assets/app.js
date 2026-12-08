@@ -11,15 +11,51 @@ import {
   saveDraft,
   clearDrafts,
   upload,
+  initTheme,
+  toggleTheme,
+  cycleMastery,
+  tags,
+  diffTag,
 } from './api.js';
-import { renderAuth, shell, homePage, newPage, bankPage, historyPage, projectsPage } from './views.js';
-import { renderInterview, reportPage, exportReport } from './interview-view.js';
+import {
+  PRESETS,
+  renderAuth,
+  shell,
+  homePage,
+  newPage,
+  bankPage,
+  historyPage,
+  projectsPage,
+} from './views.js';
+import {
+  ANSWER_TEMPLATES,
+  renderInterview,
+  reportPage,
+  exportReport,
+  buildReportMarkdown,
+} from './interview-view.js';
+
+initTheme();
+
 function stopLive() {
   state.stream?.close();
   state.stream = null;
   clearInterval(state.poller);
   state.poller = null;
+  clearInterval(state.timerInterval);
+  state.timerInterval = null;
 }
+
+function startTimer() {
+  clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(() => {
+    const el = $('#question-timer');
+    if (!el || !state.timerStartedAt) return;
+    const sec = Math.max(0, Math.floor((Date.now() - state.timerStartedAt) / 1000));
+    el.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  }, 1000);
+}
+
 async function loadInterview(id, force = false) {
   const version = state.version,
     d = await api(`/interviews/${encodeURIComponent(id)}`);
@@ -34,9 +70,11 @@ async function loadInterview(id, force = false) {
     state.signature = signature;
     state.streamJob = null;
     renderInterview(d);
+    if (d.status === 'ACTIVE' && d.currentQuestionId) startTimer();
   }
   return d;
 }
+
 async function interviewPage(id, version) {
   const d = await loadInterview(id, true);
   if (
@@ -88,6 +126,7 @@ async function interviewPage(id, version) {
     loadInterview(id).catch(() => connected('网络暂时不可用，正在重试'));
   }, 5000);
 }
+
 async function route() {
   if (!state.user) {
     renderAuth();
@@ -125,9 +164,46 @@ async function route() {
       `<div class="error-page"><h1>暂时没能载入内容</h1><p>${esc(error.message)}</p><button class="button" data-action="reload">重新加载</button> <a class="button secondary" href="#/home">回到概览</a></div>`;
   }
 }
+
+function updateResumeDetection(text) {
+  const box = $('#resume-detected');
+  if (!box || !state.meta?.tags) return;
+  const lower = (text || '').toLowerCase();
+  if (!lower.trim()) {
+    box.innerHTML = '';
+    return;
+  }
+  const matched = state.meta.tags.filter((t) =>
+    (t.keywords || []).some((k) => lower.includes(k.toLowerCase())),
+  );
+  box.innerHTML = matched.length
+    ? `<span class="field-note no-margin">已从简历识别方向：</span>${matched.map((t) => `<span class="tag detected-tag">${esc(t.label)}</span>`).join('')}`
+    : '';
+}
+
+function openPracticeDialog(questionId) {
+  const q = state.bankItems.find((item) => item.id === questionId);
+  if (!q) return;
+  const dialog = $('#practice-dialog');
+  $('#practice-tags').innerHTML = tags([q.tag]) + diffTag(q.difficulty);
+  $('#practice-title').textContent = q.title;
+  $('#practice-text').textContent = q.text;
+  $('#practice-notes').value = '';
+  $('#practice-rubric-details').open = false;
+  $('#practice-rubric-list').innerHTML = q.rubric
+    .map(
+      (r) =>
+        `<li><div><strong>${esc(r.point)}</strong><div class="kw-list">${(r.keywords || []).map((k) => `<span class="kw">${esc(k)}</span>`).join('')}</div></div><span>${r.weight} 分</span></li>`,
+    )
+    .join('');
+  $('#practice-start-link').href = `#/new?tag=${encodeURIComponent(q.tag)}`;
+  dialog.showModal();
+}
+
 document.addEventListener('submit', async (event) => {
   const form = event.target;
-  if (!['auth-form', 'new-form', 'answer-form', 'bank-filter', 'project-form'].includes(form.id)) return;
+  if (!['auth-form', 'new-form', 'answer-form', 'bank-filter', 'history-filter', 'project-form'].includes(form.id))
+    return;
   event.preventDefault();
   if (form.dataset.submitting) return;
   form.dataset.submitting = 'true';
@@ -152,7 +228,7 @@ document.addEventListener('submit', async (event) => {
         followUps: fields.has('followUps'),
         resume: fields.get('resume'),
         consentToAi: fields.has('consentToAi'),
-        projectId: $('#project-id')?.value || null,
+        projectId: fields.get('projectId') || $('#project-id')?.value || null,
       };
       const d = await api('/interviews', { method: 'POST', body });
       location.hash = `#/interview/${d.id}`;
@@ -161,7 +237,7 @@ document.addEventListener('submit', async (event) => {
       const file = fields.get('file');
       if (!file || !file.size) throw new Error('请选择 ZIP 项目文件');
       await upload('/projects', fields);
-      toast('项目已导入');
+      toast('项目已导入，可在开始面试时绑定使用');
       await projectsPage(state.version);
     } else if (form.id === 'answer-form') {
       $('#answer-error').textContent = '';
@@ -194,14 +270,20 @@ document.addEventListener('submit', async (event) => {
         /* 隐私模式 */
       }
       await loadInterview(id, true);
+    } else if (form.id === 'history-filter') {
+      state.historyFilter = Object.fromEntries(fields);
+      await historyPage(state.version, 0);
     } else {
       state.bankFilter = Object.fromEntries(fields);
       await bankPage(state.version, 0);
     }
   } catch (error) {
-    const selector = { 'auth-form': '#auth-error', 'new-form': '#new-error', 'answer-form': '#answer-error' }[
-        form.id
-      ],
+    const selector = {
+        'auth-form': '#auth-error',
+        'new-form': '#new-error',
+        'answer-form': '#answer-error',
+        'project-form': '#project-error',
+      }[form.id],
       el = selector ? $(selector) : null;
     if (el) el.textContent = error.message;
     else toast(error.message, true);
@@ -213,26 +295,150 @@ document.addEventListener('submit', async (event) => {
     }
   }
 });
+
+let bankSearchTimer;
 document.addEventListener('input', (event) => {
   if (event.target.id === 'answer') {
     saveDraft(event.target.closest('form').dataset.questionId, event.target.value);
     $('#answer-count').textContent = event.target.value.length;
-    $('#draft-status').textContent = '草稿已保存在当前标签页';
+    $('#draft-status').textContent = '草稿已自动保存在当前标签页 · Ctrl+Enter 提交';
+  } else if (event.target.id === 'resume') {
+    updateResumeDetection(event.target.value);
+  } else if (event.target.closest('#bank-filter') && event.target.name === 'q') {
+    clearTimeout(bankSearchTimer);
+    bankSearchTimer = setTimeout(() => {
+      const form = $('#bank-filter');
+      if (!form) return;
+      state.bankFilter = Object.fromEntries(new FormData(form));
+      bankPage(state.version, 0).catch(() => {});
+    }, 320);
   }
 });
+
+document.addEventListener('change', (event) => {
+  if (event.target.id === 'project-file') {
+    const file = event.target.files?.[0];
+    const label = $('#project-file-label');
+    if (label) {
+      label.textContent = file
+        ? `已选择：${file.name} (${(file.size / 1024).toFixed(1)} KB)`
+        : '点击选择或拖拽 ZIP 文件到此处';
+    }
+  }
+});
+
+document.addEventListener('dragover', (event) => {
+  const dz = event.target.closest('#project-dropzone');
+  if (!dz) return;
+  event.preventDefault();
+  dz.classList.add('dragover');
+});
+document.addEventListener('dragleave', (event) => {
+  const dz = event.target.closest('#project-dropzone');
+  if (!dz) return;
+  dz.classList.remove('dragover');
+});
+document.addEventListener('drop', (event) => {
+  const dz = event.target.closest('#project-dropzone');
+  if (!dz) return;
+  event.preventDefault();
+  dz.classList.remove('dragover');
+  const file = event.dataTransfer?.files?.[0];
+  const input = $('#project-file');
+  if (file && input) {
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    input.files = dt.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+});
+
 document.addEventListener('keydown', (event) => {
   if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && $('#answer-form')) {
     event.preventDefault();
     $('#answer-form').requestSubmit();
   }
 });
+
 document.addEventListener('click', async (event) => {
   const button = event.target.closest('[data-action]');
   if (!button || button.disabled) return;
   const action = button.dataset.action;
+  if (action === 'toggle-theme') {
+    toggleTheme();
+    return;
+  }
   if (action === 'auth-tab') {
     state.authTab = button.dataset.tab;
     renderAuth();
+    return;
+  }
+  if (action === 'close-practice') {
+    $('#practice-dialog')?.close();
+    return;
+  }
+  if (action === 'practice-question') {
+    openPracticeDialog(button.dataset.questionId);
+    return;
+  }
+  if (action === 'apply-preset') {
+    const preset = PRESETS.find((p) => p.id === button.dataset.preset);
+    if (!preset) return;
+    const titleEl = $('#interview-title');
+    if (titleEl) titleEl.value = preset.title;
+    document.querySelectorAll('#new-form input[name="tags"]').forEach((el) => {
+      el.checked = preset.tags.includes(el.value);
+    });
+    document.querySelectorAll('#new-form input[name="difficulty"]').forEach((el) => {
+      el.checked = el.value === preset.difficulty;
+    });
+    const countEl = $('#question-count');
+    if (countEl) countEl.value = String(preset.questionCount);
+    toast(`已套用「${preset.label}」模板`);
+    return;
+  }
+  if (action === 'select-core-tags') {
+    const core = new Set(['java', 'concurrency', 'spring', 'mysql']);
+    document.querySelectorAll('#new-form input[name="tags"]').forEach((el) => {
+      el.checked = core.has(el.value);
+    });
+    return;
+  }
+  if (action === 'clear-tags') {
+    document.querySelectorAll('#new-form input[name="tags"]').forEach((el) => {
+      el.checked = false;
+    });
+    return;
+  }
+  if (action === 'insert-template') {
+    const tpl = ANSWER_TEMPLATES[button.dataset.template];
+    const textarea = $('#answer');
+    if (!tpl || !textarea) return;
+    const prefix = textarea.value.trim() ? textarea.value + '\n\n' : '';
+    textarea.value = prefix + tpl;
+    textarea.focus();
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    return;
+  }
+  if (action === 'toggle-all-criteria') {
+    const list = Array.from(document.querySelectorAll('.criteria-details'));
+    const shouldOpen = list.some((d) => !d.open);
+    list.forEach((d) => (d.open = shouldOpen));
+    return;
+  }
+  if (action === 'print-report') {
+    document.querySelectorAll('.criteria-details').forEach((d) => (d.open = true));
+    window.print();
+    return;
+  }
+  if (action === 'copy-md') {
+    if (!state.report) return;
+    try {
+      await navigator.clipboard.writeText(buildReportMarkdown(state.report));
+      toast('Markdown 复盘内容已复制到剪贴板');
+    } catch {
+      toast('复制失败，请使用导出 Markdown 按钮', true);
+    }
     return;
   }
   try {
@@ -249,8 +455,45 @@ document.addEventListener('click', async (event) => {
       location.hash = '#/home';
       renderAuth();
     } else if (action === 'reload') await route();
-    else if (action === 'delete-project') {
-      if (!(await confirmAction('删除这个项目？', '已创建的面试会保留项目快照，删除后不能再用此项目创建新的面试。'))) return;
+    else if (action === 'bank-tag-pill') {
+      state.bankFilter = { ...state.bankFilter, tag: button.dataset.tag || '' };
+      await bankPage(state.version, 0);
+    } else if (action === 'toggle-mastery') {
+      const next = cycleMastery(button.dataset.questionId);
+      const label = next === 'mastered' ? '已掌握' : next === 'review' ? '待复习' : '已取消标记';
+      toast(`题目状态：${label}`);
+      const card = button.closest('.question-card');
+      if (card) {
+        card.className = `question-card mastery-${next || 'none'}`;
+        button.className = `mastery-btn ${next}`;
+        button.lastChild.textContent =
+          ' ' + (next === 'mastered' ? '已掌握' : next === 'review' ? '待复习' : '标记状态');
+      }
+    } else if (action === 'view-project-files') {
+      const pid = button.dataset.projectId;
+      const box = $(`#project-files-${CSS.escape(pid)}`);
+      if (!box) return;
+      if (!box.hidden) {
+        box.hidden = true;
+        return;
+      }
+      box.hidden = false;
+      box.innerHTML = '<p class="field-note">正在读取已索引文件清单…</p>';
+      const detail = await api(`/projects/${encodeURIComponent(pid)}`);
+      box.innerHTML = `<div class="file-list-head">已纳入 AI 上下文的文件（共 ${detail.files.length} 个）</div><ul class="file-tree">${detail.files
+        .map(
+          (f) =>
+            `<li><code>${esc(f.path)}</code><span>${f.charCount.toLocaleString()} 字符</span></li>`,
+        )
+        .join('')}</ul>`;
+    } else if (action === 'delete-project') {
+      if (
+        !(await confirmAction(
+          '删除这个项目？',
+          '已创建的面试会保留项目快照，删除后不能再用此项目创建新的面试。',
+        ))
+      )
+        return;
       await api('/projects/' + encodeURIComponent(button.dataset.projectId), { method: 'DELETE' });
       toast('项目已删除');
       await projectsPage(state.version);
@@ -288,6 +531,7 @@ document.addEventListener('click', async (event) => {
     if (button.isConnected) button.disabled = false;
   }
 });
+
 window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', stopLive);
 window.addEventListener('auth-expired', () => {
@@ -299,6 +543,7 @@ window.addEventListener('auth-expired', () => {
   stopLive();
   renderAuth();
 });
+
 async function boot() {
   try {
     state.meta = await api('/meta');

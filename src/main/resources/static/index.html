@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="AI Meeting — 从真实回答出发，让每次 Java 面试练习都有迹可循。" />
+    <meta name="description" content="AI Meeting — 从真实回答与项目代码出发，让每次 Java 面试练习都有迹可循。" />
     <meta name="theme-color" content="#152c2b" />
-    <title>AI Meeting · Java 模拟面试</title>
+    <title>AI Meeting · Java AI 模拟面试平台</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/assets/style.css" />
     <script type="module" src="/assets/app.js"></script>
@@ -23,10 +23,30 @@
         <h2 id="confirm-title"></h2>
         <p id="confirm-description"></p>
         <div class="dialog-actions">
-          <button class="button secondary" value="cancel">再想想</button
-          ><button class="button" value="confirm">确认</button>
+          <button class="button secondary" value="cancel">再想想</button>
+          <button class="button" value="confirm">确认</button>
         </div>
       </form>
+    </dialog>
+    <dialog id="practice-dialog" class="practice-dialog">
+      <div class="dialog-head">
+        <div id="practice-tags"></div>
+        <button type="button" class="icon-button" data-action="close-practice" aria-label="关闭">✕</button>
+      </div>
+      <h2 id="practice-title"></h2>
+      <p id="practice-text" class="practice-question-text"></p>
+      <div class="field">
+        <label for="practice-notes">你的思路草稿（仅本地思考对照）</label>
+        <textarea id="practice-notes" rows="5" placeholder="先按“核心原理 → 场景 → 边界 → 案例”写出关键词或要点，再展开参考评分标准自查…"></textarea>
+      </div>
+      <details id="practice-rubric-details" class="practice-rubric">
+        <summary>展开评分要点与核心关键词（共 100 分）</summary>
+        <ul id="practice-rubric-list" class="rubric-list"></ul>
+      </details>
+      <div class="dialog-actions">
+        <a id="practice-start-link" class="button secondary small" href="#/new">用此方向开始模拟面试</a>
+        <button type="button" class="button small" data-action="close-practice">完成自测</button>
+      </div>
     </dialog>
   </body>
 </html>
