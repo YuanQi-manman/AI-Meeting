@@ -1,0 +1,43 @@
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  servlet:
+    session:
+      timeout: 2h
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${COOKIE_SECURE:false}
+spring:
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  application:
+    name: ai-meeting
+  datasource:
+    url: ${DB_URL:jdbc:h2:file:./data/ai-meeting;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 10
+  flyway:
+    enabled: true
+  mvc:
+    async:
+      request-timeout: 180000
+  jackson:
+    default-property-inclusion: non_null
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+app:
+  zone: ${APP_ZONE:Asia/Shanghai}
+  daily-quota: ${APP_DAILY_QUOTA:5}
+  max-active-sessions: ${APP_MAX_ACTIVE:3}
+  job-poll-ms: ${APP_JOB_POLL_MS:1000}
+  ai:
+    mode: ${AI_MODE:demo}
+    base-url: ${AI_BASE_URL:https://api.openai.com/v1}
+    model: ${AI_MODEL:gpt-4.1-mini}
+    api-key: ${AI_API_KEY:}
+    timeout-seconds: ${AI_TIMEOUT_SECONDS:60}

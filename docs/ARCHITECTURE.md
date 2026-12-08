@@ -1,0 +1,89 @@
+# 架构与关键决策
+
+## 请求链路
+
+浏览器 → Spring Security → Controller → Service → JDBC → 数据库。模型调用由异步工作线程执行，不放进长数据库事务。浏览器通过 SSE 接收变化，同时每五秒读取会话作为补偿。
+
+创建、提交回答与任务入库在同一个事务内，HTTP 返回 202。任务先持久化，再由 InterviewJobRunner 轮询领取；应用进程中断不会使任务凭空消失。
+
+## 会话状态机
+
+```mermaid
+stateDiagram-v2
+  [*] --> PREPARING: 创建并预占额度
+  PREPARING --> ACTIVE: 题目准备完成
+  PREPARING --> PREPARE_FAILED: 准备失败
+  PREPARE_FAILED --> PREPARING: 重试
+  ACTIVE --> EVALUATING: 提交当前题
+  EVALUATING --> ACTIVE: 追问或下一题
+  EVALUATING --> ANSWER_FAILED: 评分或追问失败
+  ANSWER_FAILED --> EVALUATING: 重试已保存的回答
+  EVALUATING --> REPORT_PENDING: 最后一题完成
+  ACTIVE --> REPORT_PENDING: 至少已评分一题后提前结束
+  REPORT_PENDING --> COMPLETED: 报告写入
+  REPORT_PENDING --> REPORT_FAILED: 报告失败
+  REPORT_FAILED --> REPORT_PENDING: 重试
+  COMPLETED --> [*]
+```
+
+除 COMPLETED 外的会话可以取消，取消后状态为 CANCELLED，不再写入新的工作结果。CANCELLED 是终态，不生成报告。
+
+## 表结构
+
+| 表                 | 职责                                     |
+| ------------------ | ---------------------------------------- |
+| app_user           | 用户与密码哈希                           |
+| daily_usage        | 用户每天创建次数，用户 + 日期联合主键    |
+| question_bank      | 题干、技能、难度与评分要点               |
+| interview_session  | 会话状态、配置、模式、当前任务和报告快照 |
+| interview_question | 主问题与追问、回答、幂等键、评分快照     |
+| interview_job      | 工作类型、状态、领取令牌、租约和次数     |
+| interview_event    | 有编号的 SSE 事件及 JSON 数据            |
+
+题目的 rubric 在创建面试时复制成快照。之后修改题库不会改变既有面试的评分依据。追问保存独立的薄弱要点快照。
+
+## 并发与幂等
+
+- 创建时锁 app_user 行，在一个短事务中校验配额与活跃会话数，成功后扣额度、建会话、复制题目、建准备任务。
+- 作答、结束、取消、重试和任务提交结果时锁 interview_session 行，串行推进同一会话。
+- 每个回答带 requestId。同一题、同一 requestId、相同正文允许幂等重放；不同请求不能重复推进当前题。
+- 工作线程使用条件 UPDATE 领取 PENDING 任务，生成 run_token 并设置四分钟租约。
+- 完成写入前同时验证 current_job_id、RUNNING 状态与 run_token，旧工作线程不能覆盖新任务或取消结果。
+- 租约到期后恢复 PENDING；每个任务最多三次实际领取。普通模型错误立即标记失败，用户明确重试以控制成本。
+- 默认四个工作线程，以 Semaphore 限制领取数，不在内存中累积无界工作队列。
+
+模型调用发生在事务外。即使超时、取消或崩溃，外部服务可能已经计费，系统只能保证本地状态不会重复推进，不能保证外部模型请求严格只发生一次。
+
+## SSE
+
+SseEmitter 返回 text/event-stream，支持 connected、state、progress、token 四类事件；后面三类事件先写入数据库。每个持久化事件都有递增 id。
+
+连接时从 after 和 Last-Event-ID 中取较大值，仅发送之后的事件。每 15 秒心跳，一次连接约 110 秒后主动结束，由 EventSource 重连。每个用户最多三条连接、全局最多 100 条。读取线程使用 Java 21 虚拟线程。
+
+浏览器另有五秒轮询，SSE 中断不会丢失面试进度。页面只在状态或当前题发生变化时重建，避免轮询覆盖正在输入的回答。
+
+Nginx 代理该接口时应关闭 proxy_buffering，延长 proxy_read_timeout，并传递 Cookie 与 Last-Event-ID。
+
+## AI 与证据
+
+InterviewAi 定义 prepare、evaluate、followUp、summarize。DemoInterviewAi 是清楚标注的规则实现；LangChainInterviewAi 使用真实 HTTP 模型。业务状态机不依赖具体模型 SDK。
+
+EvaluationGuard 是评分边界：严格识别 rubricId、拒绝未知/重复项、限制分数，并核对 evidence 是否为回答中的原文片段。ReportService 自行聚合分数，只让模型生成文字总结和学习计划。
+
+此设计没有声称程序能够理解引用语义：引用可能真实存在，但模型仍可能错误解读，因此报告必须保留用户回答与评分要点供复核。
+
+## 安全与数据
+
+密码使用 BCrypt，登录后轮换 Session ID；Cookie 为 HttpOnly、SameSite=Lax。写接口启用 CSRF，所有面试、事件和报告均检查所属用户，越权统一返回 404。
+
+客户端输出统一转义为文本；CSP 禁止内联脚本与外部脚本。服务端不记录简历、回答、模型请求正文或 API Key，异常只记录类别与项目代码位置。
+
+登录注册采用进程内 IP 限流，不信任请求自行传入的转发 IP；多实例或反向代理公网运营需要明确代理信任边界，并迁移到共享限流与共享会话。
+
+## 为什么先不引入更多组件
+
+题库只有 36 道，用标签和关键词足以得到可解释的候选集合；JDBC 可以清楚展现锁和事务边界；持久化任务表可先理解异步可靠性。熟悉这些流程之后，再按真实规模引入向量检索、Redis Session、消息队列和独立前端工程。
+
+## 项目上下文
+
+新增 `imported_project` 与 `imported_project_file` 保存用户导入项目；创建面试时将项目名称、说明和文件内容复制到会话快照，删除项目不会破坏历史面试。项目上下文显式传入 AI 调用，不共享跨用户记忆。模型可引用真实相对文件路径组织问题，但评分正向证据仍必须来自用户回答原文。

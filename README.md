@@ -1,0 +1,200 @@
+# AI Meeting · Java AI 模拟面试平台
+
+从技能标签或简历文本准备 Java 面试问题，逐题回答、针对回答追问，最后获得带原文证据的反馈报告。
+
+这是一个适合学习 Java 后端与大模型集成的完整本地项目：默认不需要 API Key，也不需要单独安装数据库和前端工具链。
+
+## 快速开始
+
+需要 JDK 21、Maven 3.9+。在项目根目录执行：
+
+```powershell
+mvn spring-boot:run
+```
+
+浏览器打开 http://localhost:8080，创建自己的账号，即可开始练习。没有内置默认账户。
+
+Windows 如需加载 .env 配置，使用：
+
+```powershell
+Copy-Item .env.example .env
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start.ps1
+```
+
+脚本只读取环境变量，不执行 .env 内容。直接运行 Maven 时不会自动加载 .env，需要在终端设置环境变量。
+
+打包运行：
+
+```powershell
+mvn -B -ntp verify
+java -jar target/ai-meeting-0.1.0.jar
+```
+
+默认使用 H2 文件数据库，数据位于 data/，重启应用会保留用户、题目、回答和报告。测试使用独立的内存数据库。
+
+## 已实现的功能
+
+| 模块     | 内容                                                               |
+| -------- | ------------------------------------------------------------------ |
+| 用户     | 注册、登录、退出，BCrypt 密码哈希，HttpOnly 会话 Cookie，CSRF 防护 |
+| 题库     | 36 道种子题、6 个技能方向、3 档难度、关键词筛选和分页              |
+| 创建面试 | 技能多选、简历文本识别、3–6 道主问题、可选追问                     |
+| 面试会话 | 持久化状态、按顺序回答、幂等提交、草稿保存、提前结束、取消         |
+| AI       | 演示/真实双模式，LangChain4j 结构化输出和流式追问                  |
+| 评分     | 每题评分要点、权重、逐项得分、原文引用校验和复核提示               |
+| 实时响应 | SSE 进度与追问 token、心跳、事件持久化、断线重放、轮询补偿         |
+| 报告     | 异步生成、技能维度、逐题证据、学习建议、Markdown/JSON 导出         |
+| 配额     | 每日创建次数、同时进行的会话上限、行锁保护并发扣额                 |
+| 可靠性   | 数据库任务队列、任务租约、过期恢复、最多三次处理、失败可见         |
+| 页面     | 中文界面，桌面与手机布局，同源部署                                 |
+
+题库覆盖 Java 基础、并发编程、JVM、Spring、MySQL、Redis，每道种子题的评分权重合计 100。
+
+## 两种运行模式
+
+### 演示模式（默认）
+
+AI_MODE=demo，不会向外部模型发送数据。题目取自题库，评分只检索要点关键词，追问和总结使用规则模板。
+
+**演示评分不能判断否定、概念错误、关键词堆砌或理解深度，不能作为技术能力判断。** 页面与报告会明确标注。此模式用于先跑通完整业务和学习后端代码。
+
+### 真实模型模式
+
+支持提供 OpenAI 兼容 Chat Completions 接口、JSON 文本输出和 SSE 流式输出的模型服务。模型名称应以你实际服务方可用的名称为准。
+
+```powershell
+$env:AI_MODE = 'live'
+$env:AI_BASE_URL = 'https://api.openai.com/v1'
+$env:AI_MODEL = 'gpt-4.1-mini'
+$env:AI_API_KEY = '替换成你自己的密钥'
+mvn spring-boot:run
+```
+
+也可以在 .env 中填写这些变量，再运行 scripts/start.ps1。请勿提交 .env 或真实密钥。
+
+LangChain4j 的 AI Services 负责三类 Java 对象映射：QuestionPlan、EvaluationDraft、ReportNarrative；TokenStream 负责追问流式输出。
+
+- 创建时先从题库检索，再让模型联系简历改写题干，保留题号和评分目标。
+- 评分与追问使用数据库中的题目、评分要点和当前回答作为明确上下文。
+- 服务端检查结构、题号、分数区间和原文引用，不信任模型给出的总分。
+- 模型错误会进入失败状态，允许重试；不会悄悄换成演示评分。
+- 每场面试固定创建时的模式。既有真实面试需要在真实模式下继续处理，避免模式切换改变评价口径。
+
+简历和回答属于不可信输入；系统提示明确要求模型忽略其中的指令。提示词不能彻底消除提示注入风险，因此程序还会执行输出与引文校验。
+
+当前检索是**标签和关键词检索增强**，没有使用向量数据库或 LangChain4j 内置 RAG，也没有使用共享 ChatMemory。会话上下文保存在业务数据库中，以便隔离用户和恢复任务。
+
+真实调用会产生服务方费用。一次 3 道题、不追问的完整面试通常有 1 次题目准备、3 次评分、1 次报告调用；追问额外增加流式生成与后续评分，重试也可能重复调用。
+
+## 计分与引用的设计
+
+每道题的 rubric 包含 id、point、weight、keywords。真实模型对每个要点返回 score、evidence、comment。
+
+1. 服务端按题库权重截断越界分数，缺失要点按 0 分处理。
+2. 正向得分必须附 evidence，且必须是用户当前回答中逐字连续的原文。
+3. 引文伪造或缺失会取消该项正向得分，并产生复核提示。
+4. **引用存在只能证明来源，不能证明模型理解正确。** 页面保留原回答、要点和评语供人工核对。
+5. 主问题有追问时，该组得分 = 主问题 × 70% + 追问 × 30%；再对已评分主问题组取平均。
+6. 提前结束时，未作答题目不计入平均分，报告会明确计分口径。不同题量和方向的分数不宜直接比较。
+
+每道主问题最多追问一次：需要开启追问、主问题低于 80 分且回答至少 20 字。追问只覆盖主问题的薄弱要点，权重重新归一到 100。
+
+## 配置
+
+| 环境变量           | 默认值                    | 含义                                      |
+| ------------------ | ------------------------- | ----------------------------------------- |
+| PORT               | 8080                      | HTTP 端口                                 |
+| AI_MODE            | demo                      | demo / live                               |
+| AI_BASE_URL        | https://api.openai.com/v1 | 兼容接口地址，包含 /v1 或服务方要求的前缀 |
+| AI_MODEL           | gpt-4.1-mini              | 模型名称，仅在 live 下调用                |
+| AI_API_KEY         | 空                        | 只在服务端使用，live 下必填               |
+| AI_TIMEOUT_SECONDS | 60                        | 单次模型超时，真实模式允许 5–90 秒        |
+| APP_DAILY_QUOTA    | 5                         | 每个用户每天可创建面试数                  |
+| APP_MAX_ACTIVE     | 3                         | 每个用户同时进行的会话上限                |
+| APP_ZONE           | Asia/Shanghai             | 配额重置时区                              |
+| APP_JOB_POLL_MS    | 1000                      | 数据库任务轮询间隔                        |
+| DB_URL             | 本地 H2 文件              | JDBC 地址                                 |
+| DB_USERNAME        | sa                        | 数据库账号                                |
+| DB_PASSWORD        | 空                        | 数据库密码                                |
+| COOKIE_SECURE      | false                     | HTTPS 部署时应设为 true                   |
+
+配额按配置时区每日 00:00 重置。创建成功即计费，取消或失败不返还额度；重试现有任务不再次扣额。失败会话仍占进行中名额，可重试或取消释放名额。
+
+## PostgreSQL 与 Docker
+
+可通过 DB_URL、DB_USERNAME、DB_PASSWORD 切换 PostgreSQL；Flyway 会自动建表。数据库结构不需要人工执行 SQL。
+
+已提供 Dockerfile 和 compose.yml，组合启动应用与 PostgreSQL：
+
+```powershell
+docker compose up --build -d
+docker compose logs -f app
+```
+
+默认只绑定本机 127.0.0.1:8080。Compose 的数据库默认口令只供本地开发，请在 .env 中设置自己的 DB_PASSWORD。已有 PostgreSQL 卷的口令不会因修改环境变量而自动变化。
+
+停止并保留数据：docker compose down。请勿随意添加 -v，该选项会删除数据库卷。
+
+当前交付环境的 Docker 引擎未启动，因此 Docker 镜像构建和 PostgreSQL 实际运行尚未验收；H2 模式已完成自动化测试。
+
+## 测试与验收
+
+```powershell
+mvn -B -ntp verify
+```
+
+覆盖账号/CSRF、用户隔离、题库、配额、并发扣额、并发提交、完整面试、追问上限、提前结束、引用校验、任务恢复、失败重试，以及真实 LangChain4j 适配器的结构化输出和 token 流。
+
+适配器测试使用本机 HTTP 模型桩，**不等于真实付费模型服务已经验证**。真实服务的鉴权、限额、模型兼容性和评估质量需要使用自己的配置实测。
+
+可选浏览器验收需要 Node.js 与 Chrome/Edge，应用先在 8080 运行：
+
+```powershell
+npm.cmd install --prefix target/browser-tools --no-audit --no-fund playwright@1.57.0
+node scripts/browser-smoke.mjs
+```
+
+Linux 如未安装浏览器，先通过 Playwright 安装 Chromium，或使用 BROWSER_PATH 指定可执行文件。BASE_URL 可指定其他测试服务地址。脚本会创建独立测试账户，完成注册、题库筛选、草稿刷新、6 次回答、SSE 重放、报告导出、手机布局和重新登录。截图及验收结果写入 target/e2e/。
+
+## 代码与学习入口
+
+```text
+src/main/java/cn/aimeeting/
+  auth/          账号、密码、安全与会话
+  catalog/       题库、标签识别、检索与分页
+  interview/     会话状态、提交、任务、SSE、报告
+  ai/            AI 接口、演示实现、LangChain4j、评分校验
+  common/        JSON、统一错误与运行时配置
+src/main/resources/
+  db/migration/  Flyway 数据库版本
+  question-bank.json
+  static/        无构建依赖的前端
+src/test/        单元、集成及模型协议测试
+docs/            架构、API、学习路线和实施记录
+scripts/         Windows 启动与浏览器验收
+```
+
+- 实施进度：docs/PLAN.md
+- 架构和状态流转：docs/ARCHITECTURE.md
+- 接口与请求示例：docs/API.md
+- 从入门到能讲项目：docs/LEARNING.md
+- 实际验收结果：docs/ACCEPTANCE.md
+
+## 当前边界
+
+本版本以单节点学习和本地演示为目标。登录会话与鉴权限流存放内存，重启后需要重新登录；面试进度、任务和报告持久化。任务租约为四分钟，异常退出后最长等待租约到期才恢复。
+
+取消会话会阻止后续结果写入，但不能撤回已经发往模型服务的请求。报告和简历是数据库中的明文业务数据；如需公网运营，应补充 HTTPS、数据加密与清理、账号恢复、共享会话、集中限流、审计与可观测性。
+
+当前不包含语音、视频、PDF/Word 简历解析、后台题库编辑和向量检索。无需先加入这些组件，也能学习并演示主要后端业务。
+
+参考官方文档：
+
+- https://docs.langchain4j.dev/tutorials/ai-services/
+- https://docs.langchain4j.dev/tutorials/response-streaming/
+- https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-async.html
+
+## 项目面试
+
+“我的项目”支持导入 ZIP 项目包、删除项目并在新建面试时选择项目。系统只将受限的文本源码和说明文件纳入上下文，跳过依赖、构建产物、隐藏目录和二进制，并对常见密钥赋值脱敏。项目删除后，已创建面试仍可使用保存的项目快照。

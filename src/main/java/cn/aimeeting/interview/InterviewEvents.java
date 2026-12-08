@@ -1,0 +1,60 @@
+package cn.aimeeting.interview;
+
+import cn.aimeeting.common.ApiException;
+import jakarta.annotation.PreDestroy;
+import java.util.Map;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+@Service
+public class InterviewEvents {
+    private final InterviewStore store;
+    private final Semaphore total = new Semaphore(100);
+    private final Map<String, Integer> perUser = new ConcurrentHashMap<>();
+    private final ExecutorService readers = Executors.newVirtualThreadPerTaskExecutor();
+    public InterviewEvents(InterviewStore store) { this.store = store; }
+    public SseEmitter subscribe(String userId, String id, long after) {
+        store.owned(id, userId, false);
+        if (after < 0) throw ApiException.badRequest("事件编号不能为负数");
+        synchronized (perUser) {
+            if (perUser.getOrDefault(userId, 0) >= 3 || !total.tryAcquire())
+                throw new ApiException(429, "STREAM_LIMIT", "实时连接过多，请关闭其他面试页面");
+            perUser.merge(userId, 1, Integer::sum);
+        }
+        var emitter = new SseEmitter(120_000L);
+        var released = new AtomicBoolean();
+        Runnable release = () -> {
+            if (released.compareAndSet(false, true)) {
+                synchronized (perUser) { perUser.computeIfPresent(userId, (k, n) -> n <= 1 ? null : n - 1); }
+                total.release();
+            }
+        };
+        emitter.onCompletion(release); emitter.onTimeout(release); emitter.onError(ex -> release.run());
+        readers.execute(() -> {
+            long cursor = after;
+            long start = System.nanoTime();
+            long lastHeartbeat = start;
+            try {
+                emitter.send(SseEmitter.event().name("connected").data(Map.of("connected", true), MediaType.APPLICATION_JSON));
+                while (!released.get() && System.nanoTime() - start < 110_000_000_000L) {
+                    for (var event : store.events(id, cursor)) {
+                        emitter.send(SseEmitter.event().id(Long.toString(event.id())).name(event.type()).data(event.data(), MediaType.APPLICATION_JSON));
+                        cursor = event.id();
+                    }
+                    if (System.nanoTime() - lastHeartbeat > 15_000_000_000L) {
+                        emitter.send(SseEmitter.event().comment("heartbeat")); lastHeartbeat = System.nanoTime();
+                    }
+                    Thread.sleep(400);
+                }
+                emitter.complete();
+            } catch (InterruptedException e) { Thread.currentThread().interrupt(); emitter.complete(); }
+            catch (Exception e) { emitter.complete(); }
+            finally { release.run(); }
+        });
+        return emitter;
+    }
+    @PreDestroy void close() { readers.shutdownNow(); }
+}

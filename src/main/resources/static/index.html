@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="AI Meeting — 从真实回答出发，让每次 Java 面试练习都有迹可循。" />
+    <meta name="theme-color" content="#152c2b" />
+    <title>AI Meeting · Java 模拟面试</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/style.css" />
+    <script type="module" src="/assets/app.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <div class="initial-loading">
+        <span class="brand-symbol">a<span>i</span></span>
+        <p>正在连接你的面试空间…</p>
+      </div>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <dialog id="confirm-dialog">
+      <form method="dialog">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-description"></p>
+        <div class="dialog-actions">
+          <button class="button secondary" value="cancel">再想想</button
+          ><button class="button" value="confirm">确认</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

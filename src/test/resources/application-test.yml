@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:ai-meeting-test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+app:
+  job-initial-delay-ms: 3600000
+  job-poll-ms: 3600000
+  daily-quota: 5
+  max-active-sessions: 3
+  ai:
+    mode: demo

@@ -1,0 +1,1622 @@
+[
+  {
+    "id": "java-01",
+    "tag": "java",
+    "difficulty": "JUNIOR",
+    "title": "HashMap 的工作原理",
+    "text": "请解释 HashMap 的 put 与 get 流程，以及哈希冲突如何处理。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "哈希定位与键比较",
+        "weight": 25,
+        "keywords": [
+          "hash",
+          "equals"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "冲突与链表、红黑树",
+        "weight": 25,
+        "keywords": [
+          "链表",
+          "红黑树"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "扩容与负载因子",
+        "weight": 25,
+        "keywords": [
+          "扩容",
+          "负载因子"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "线程安全边界",
+        "weight": 25,
+        "keywords": [
+          "线程不安全",
+          "ConcurrentHashMap"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "java-02",
+    "tag": "java",
+    "difficulty": "JUNIOR",
+    "title": "equals 与 hashCode",
+    "text": "为什么重写 equals 时通常也要重写 hashCode？请举出集合中的例子。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "相等对象的约束",
+        "weight": 25,
+        "keywords": [
+          "相等",
+          "相同"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "哈希桶定位",
+        "weight": 25,
+        "keywords": [
+          "hashCode",
+          "哈希"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "集合去重行为",
+        "weight": 25,
+        "keywords": [
+          "HashSet",
+          "HashMap"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "可变键的风险",
+        "weight": 25,
+        "keywords": [
+          "可变",
+          "修改"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "java-03",
+    "tag": "java",
+    "difficulty": "MID",
+    "title": "泛型与类型擦除",
+    "text": "Java 泛型如何实现？类型擦除会带来哪些限制，如何读取泛型信息？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "编译期检查",
+        "weight": 25,
+        "keywords": [
+          "编译",
+          "类型安全"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "类型擦除",
+        "weight": 25,
+        "keywords": [
+          "擦除",
+          "Object"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "使用限制",
+        "weight": 25,
+        "keywords": [
+          "实例化",
+          "基本类型"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "反射与类型信息",
+        "weight": 25,
+        "keywords": [
+          "反射",
+          "ParameterizedType"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "java-04",
+    "tag": "java",
+    "difficulty": "MID",
+    "title": "异常与资源管理",
+    "text": "设计一个读取文件并写入数据库的方法时，你会如何设计异常处理和资源释放？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "异常分类",
+        "weight": 25,
+        "keywords": [
+          "受检",
+          "运行时"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "资源关闭",
+        "weight": 25,
+        "keywords": [
+          "try-with-resources",
+          "AutoCloseable"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "保留异常上下文",
+        "weight": 25,
+        "keywords": [
+          "cause",
+          "堆栈"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "事务与业务错误",
+        "weight": 25,
+        "keywords": [
+          "回滚",
+          "业务异常"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "java-05",
+    "tag": "java",
+    "difficulty": "SENIOR",
+    "title": "集合的并发修改",
+    "text": "ArrayList 迭代时删除元素可能出现什么问题？比较几种安全做法及其适用场景。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "fail-fast 机制",
+        "weight": 25,
+        "keywords": [
+          "modCount",
+          "ConcurrentModificationException"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "迭代器删除",
+        "weight": 25,
+        "keywords": [
+          "Iterator",
+          "remove"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "并发访问替代",
+        "weight": 25,
+        "keywords": [
+          "CopyOnWriteArrayList",
+          "同步"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "性能与场景权衡",
+        "weight": 25,
+        "keywords": [
+          "复制",
+          "读多写少"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "java-06",
+    "tag": "java",
+    "difficulty": "SENIOR",
+    "title": "设计不可变对象",
+    "text": "如何设计一个可安全共享的不可变对象？如果它包含 List 和日期属性呢？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "对象不可变约束",
+        "weight": 25,
+        "keywords": [
+          "final",
+          "setter"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "防御性复制",
+        "weight": 25,
+        "keywords": [
+          "防御性",
+          "复制"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "深层可变性",
+        "weight": 25,
+        "keywords": [
+          "不可变",
+          "List.copyOf"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "发布与线程安全",
+        "weight": 25,
+        "keywords": [
+          "安全发布",
+          "线程安全"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "concurrency-01",
+    "tag": "concurrency",
+    "difficulty": "JUNIOR",
+    "title": "线程创建与线程池",
+    "text": "为什么服务端通常使用线程池？说明核心参数以及任务提交后的处理流程。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "线程复用与资源控制",
+        "weight": 25,
+        "keywords": [
+          "复用",
+          "资源"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "核心线程与最大线程",
+        "weight": 25,
+        "keywords": [
+          "corePoolSize",
+          "maximumPoolSize"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "队列与拒绝策略",
+        "weight": 25,
+        "keywords": [
+          "队列",
+          "拒绝"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "有界设计与监控",
+        "weight": 25,
+        "keywords": [
+          "有界",
+          "监控"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "concurrency-02",
+    "tag": "concurrency",
+    "difficulty": "JUNIOR",
+    "title": "synchronized 与 Lock",
+    "text": "比较 synchronized 和 ReentrantLock，什么情况下你会选择后者？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "互斥与可见性",
+        "weight": 25,
+        "keywords": [
+          "互斥",
+          "可见性"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "自动释放与 finally",
+        "weight": 25,
+        "keywords": [
+          "finally",
+          "释放"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "可中断和超时",
+        "weight": 25,
+        "keywords": [
+          "中断",
+          "tryLock"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "条件队列与公平性",
+        "weight": 25,
+        "keywords": [
+          "Condition",
+          "公平"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "concurrency-03",
+    "tag": "concurrency",
+    "difficulty": "MID",
+    "title": "volatile 的边界",
+    "text": "volatile 能保证什么，为什么不能直接用它让 count++ 线程安全？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "可见性",
+        "weight": 25,
+        "keywords": [
+          "可见性",
+          "读取"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "有序性",
+        "weight": 25,
+        "keywords": [
+          "有序",
+          "重排"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "复合操作原子性",
+        "weight": 25,
+        "keywords": [
+          "原子",
+          "读改写"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "正确替代方案",
+        "weight": 25,
+        "keywords": [
+          "AtomicInteger",
+          "锁"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "concurrency-04",
+    "tag": "concurrency",
+    "difficulty": "MID",
+    "title": "CompletableFuture 组合",
+    "text": "两个独立下游查询需要聚合返回，如何使用 CompletableFuture 控制线程、超时和异常？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "并行与组合",
+        "weight": 25,
+        "keywords": [
+          "supplyAsync",
+          "thenCombine"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "显式线程池",
+        "weight": 25,
+        "keywords": [
+          "线程池",
+          "executor"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "超时与异常",
+        "weight": 25,
+        "keywords": [
+          "orTimeout",
+          "exceptionally"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "上下文与阻塞风险",
+        "weight": 25,
+        "keywords": [
+          "上下文",
+          "阻塞"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "concurrency-05",
+    "tag": "concurrency",
+    "difficulty": "SENIOR",
+    "title": "线程池容量与过载",
+    "text": "一个下游变慢导致线程池队列持续增长，你会如何定位并设计过载保护？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "观测关键指标",
+        "weight": 25,
+        "keywords": [
+          "队列",
+          "活跃线程"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "容量与延迟评估",
+        "weight": 25,
+        "keywords": [
+          "吞吐",
+          "延迟"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "隔离与背压",
+        "weight": 25,
+        "keywords": [
+          "隔离",
+          "背压"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "超时和降级",
+        "weight": 25,
+        "keywords": [
+          "超时",
+          "降级"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "concurrency-06",
+    "tag": "concurrency",
+    "difficulty": "SENIOR",
+    "title": "CAS 与 ABA",
+    "text": "解释 CAS 的工作方式、ABA 问题和常见解决方法，并说明自旋的代价。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "比较并交换",
+        "weight": 25,
+        "keywords": [
+          "比较",
+          "交换"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "ABA 过程",
+        "weight": 25,
+        "keywords": [
+          "ABA",
+          "恢复"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "版本解决方案",
+        "weight": 25,
+        "keywords": [
+          "版本",
+          "AtomicStampedReference"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "竞争与自旋开销",
+        "weight": 25,
+        "keywords": [
+          "自旋",
+          "竞争"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "jvm-01",
+    "tag": "jvm",
+    "difficulty": "JUNIOR",
+    "title": "JVM 内存区域",
+    "text": "请介绍 JVM 运行时数据区，并说明各区域典型存放什么内容。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "堆与对象",
+        "weight": 25,
+        "keywords": [
+          "堆",
+          "对象"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "虚拟机栈与帧",
+        "weight": 25,
+        "keywords": [
+          "栈",
+          "栈帧"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "元空间与类信息",
+        "weight": 25,
+        "keywords": [
+          "元空间",
+          "类"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "线程私有与共享",
+        "weight": 25,
+        "keywords": [
+          "私有",
+          "共享"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "jvm-02",
+    "tag": "jvm",
+    "difficulty": "JUNIOR",
+    "title": "垃圾回收的基本过程",
+    "text": "JVM 如何判断对象是否可回收？GC Roots 一般有哪些？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "可达性分析",
+        "weight": 25,
+        "keywords": [
+          "可达性",
+          "GC Roots"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "根对象举例",
+        "weight": 25,
+        "keywords": [
+          "静态",
+          "栈"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "引用类型",
+        "weight": 25,
+        "keywords": [
+          "弱引用",
+          "软引用"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "回收与内存泄漏",
+        "weight": 25,
+        "keywords": [
+          "不可达",
+          "泄漏"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "jvm-03",
+    "tag": "jvm",
+    "difficulty": "MID",
+    "title": "类加载与双亲委派",
+    "text": "说明类加载的阶段，双亲委派机制的作用，以及一个打破委派的实际场景。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "加载链接初始化",
+        "weight": 25,
+        "keywords": [
+          "加载",
+          "初始化"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "父加载器优先",
+        "weight": 25,
+        "keywords": [
+          "父",
+          "委派"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "类型隔离与安全",
+        "weight": 25,
+        "keywords": [
+          "隔离",
+          "安全"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "实际例外",
+        "weight": 25,
+        "keywords": [
+          "SPI",
+          "上下文类加载器"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "jvm-04",
+    "tag": "jvm",
+    "difficulty": "MID",
+    "title": "定位内存溢出",
+    "text": "线上 Java 服务出现 OutOfMemoryError，你会如何收集证据、定位问题并缓解？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "区分内存区域",
+        "weight": 25,
+        "keywords": [
+          "堆",
+          "元空间"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "转储与分析",
+        "weight": 25,
+        "keywords": [
+          "dump",
+          "MAT"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "根引用与泄漏",
+        "weight": 25,
+        "keywords": [
+          "引用链",
+          "泄漏"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "缓解与验证",
+        "weight": 25,
+        "keywords": [
+          "限流",
+          "验证"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "jvm-05",
+    "tag": "jvm",
+    "difficulty": "SENIOR",
+    "title": "GC 延迟调优",
+    "text": "一个延迟敏感服务频繁出现较长 GC 停顿，你如何定位并验证调优效果？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "日志与指标",
+        "weight": 25,
+        "keywords": [
+          "GC 日志",
+          "停顿"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "分配与存活分析",
+        "weight": 25,
+        "keywords": [
+          "分配",
+          "存活"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "收集器与参数权衡",
+        "weight": 25,
+        "keywords": [
+          "G1",
+          "ZGC"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "基线和压测",
+        "weight": 25,
+        "keywords": [
+          "基线",
+          "压测"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "jvm-06",
+    "tag": "jvm",
+    "difficulty": "SENIOR",
+    "title": "CPU 飙高排查",
+    "text": "Java 进程 CPU 使用率突然升高，你会怎样从进程定位到具体代码？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "定位进程线程",
+        "weight": 25,
+        "keywords": [
+          "top",
+          "线程"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "堆栈与线程映射",
+        "weight": 25,
+        "keywords": [
+          "jstack",
+          "十六进制"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "火焰图与采样",
+        "weight": 25,
+        "keywords": [
+          "火焰图",
+          "profiler"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "区分热点类型",
+        "weight": 25,
+        "keywords": [
+          "死循环",
+          "GC"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "spring-01",
+    "tag": "spring",
+    "difficulty": "JUNIOR",
+    "title": "IoC 与依赖注入",
+    "text": "解释 Spring IoC 和依赖注入，为什么通常推荐构造器注入？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "容器负责创建",
+        "weight": 25,
+        "keywords": [
+          "容器",
+          "创建"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "依赖注入",
+        "weight": 25,
+        "keywords": [
+          "依赖",
+          "注入"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "构造器与不可变",
+        "weight": 25,
+        "keywords": [
+          "构造器",
+          "final"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "可测试性与循环依赖",
+        "weight": 25,
+        "keywords": [
+          "测试",
+          "循环依赖"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "spring-02",
+    "tag": "spring",
+    "difficulty": "JUNIOR",
+    "title": "Spring MVC 请求链路",
+    "text": "一个 HTTP 请求进入 Spring MVC 后如何到达 Controller 并返回 JSON？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "统一入口",
+        "weight": 25,
+        "keywords": [
+          "DispatcherServlet",
+          "前端控制器"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "映射与适配",
+        "weight": 25,
+        "keywords": [
+          "HandlerMapping",
+          "HandlerAdapter"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "参数与校验",
+        "weight": 25,
+        "keywords": [
+          "参数",
+          "校验"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "响应序列化",
+        "weight": 25,
+        "keywords": [
+          "Jackson",
+          "HttpMessageConverter"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "spring-03",
+    "tag": "spring",
+    "difficulty": "MID",
+    "title": "事务失效的原因",
+    "text": "为什么同一个类内调用带有 @Transactional 的方法可能不生效？你会如何解决？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "代理机制",
+        "weight": 25,
+        "keywords": [
+          "代理",
+          "AOP"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "自调用绕过",
+        "weight": 25,
+        "keywords": [
+          "自调用",
+          "绕过"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "回滚与异常规则",
+        "weight": 25,
+        "keywords": [
+          "回滚",
+          "异常"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "可行改造",
+        "weight": 25,
+        "keywords": [
+          "拆分",
+          "TransactionTemplate"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "spring-04",
+    "tag": "spring",
+    "difficulty": "MID",
+    "title": "Bean 生命周期",
+    "text": "说明 Spring Bean 的主要生命周期阶段，以及如何扩展初始化和销毁逻辑。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "实例化与注入",
+        "weight": 25,
+        "keywords": [
+          "实例化",
+          "注入"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "前后处理器",
+        "weight": 25,
+        "keywords": [
+          "BeanPostProcessor",
+          "后处理"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "初始化钩子",
+        "weight": 25,
+        "keywords": [
+          "PostConstruct",
+          "InitializingBean"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "销毁与资源释放",
+        "weight": 25,
+        "keywords": [
+          "PreDestroy",
+          "销毁"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "spring-05",
+    "tag": "spring",
+    "difficulty": "SENIOR",
+    "title": "异步任务的可靠性",
+    "text": "如何实现一个生成面试报告的异步任务，避免应用重启丢任务或并发生成重复报告？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "持久化任务",
+        "weight": 25,
+        "keywords": [
+          "持久化",
+          "任务表"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "领取与并发控制",
+        "weight": 25,
+        "keywords": [
+          "锁",
+          "租约"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "重试与幂等",
+        "weight": 25,
+        "keywords": [
+          "重试",
+          "幂等"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "事务和故障恢复",
+        "weight": 25,
+        "keywords": [
+          "事务",
+          "恢复"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "spring-06",
+    "tag": "spring",
+    "difficulty": "SENIOR",
+    "title": "SSE 流式接口设计",
+    "text": "设计一个 Spring Boot SSE 接口，说明连接管理、断线重连、鉴权和资源清理。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "事件流格式",
+        "weight": 25,
+        "keywords": [
+          "text/event-stream",
+          "SseEmitter"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "重连与事件编号",
+        "weight": 25,
+        "keywords": [
+          "Last-Event-ID",
+          "重连"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "同源鉴权",
+        "weight": 25,
+        "keywords": [
+          "Cookie",
+          "鉴权"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "心跳与资源释放",
+        "weight": 25,
+        "keywords": [
+          "心跳",
+          "清理"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mysql-01",
+    "tag": "mysql",
+    "difficulty": "JUNIOR",
+    "title": "B+ 树索引",
+    "text": "为什么数据库索引常使用 B+ 树？说明它对等值和范围查询的帮助。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "树高与磁盘访问",
+        "weight": 25,
+        "keywords": [
+          "树高",
+          "磁盘"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "叶子节点与链表",
+        "weight": 25,
+        "keywords": [
+          "叶子",
+          "链表"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "范围查询",
+        "weight": 25,
+        "keywords": [
+          "范围",
+          "有序"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "维护成本",
+        "weight": 25,
+        "keywords": [
+          "写入",
+          "空间"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mysql-02",
+    "tag": "mysql",
+    "difficulty": "JUNIOR",
+    "title": "事务的 ACID",
+    "text": "解释事务的 ACID，并举例说明隔离性解决什么问题。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "原子性",
+        "weight": 25,
+        "keywords": [
+          "原子",
+          "回滚"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "一致性",
+        "weight": 25,
+        "keywords": [
+          "一致性",
+          "约束"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "隔离性",
+        "weight": 25,
+        "keywords": [
+          "隔离",
+          "脏读"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "持久性",
+        "weight": 25,
+        "keywords": [
+          "持久",
+          "日志"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mysql-03",
+    "tag": "mysql",
+    "difficulty": "MID",
+    "title": "联合索引与慢查询",
+    "text": "查询使用联合索引 (user_id, status, created_at)，你会如何分析是否有效使用索引？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "最左前缀",
+        "weight": 25,
+        "keywords": [
+          "最左",
+          "前缀"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "执行计划",
+        "weight": 25,
+        "keywords": [
+          "EXPLAIN",
+          "key"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "回表与覆盖",
+        "weight": 25,
+        "keywords": [
+          "回表",
+          "覆盖"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "排序和范围条件",
+        "weight": 25,
+        "keywords": [
+          "排序",
+          "范围"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mysql-04",
+    "tag": "mysql",
+    "difficulty": "MID",
+    "title": "MVCC 与隔离级别",
+    "text": "InnoDB 如何通过 MVCC 实现一致性读？比较读已提交和可重复读。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "版本与 undo",
+        "weight": 25,
+        "keywords": [
+          "undo",
+          "版本"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "Read View",
+        "weight": 25,
+        "keywords": [
+          "Read View",
+          "可见性"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "快照创建时机",
+        "weight": 25,
+        "keywords": [
+          "语句",
+          "事务"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "当前读与锁",
+        "weight": 25,
+        "keywords": [
+          "当前读",
+          "锁"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mysql-05",
+    "tag": "mysql",
+    "difficulty": "SENIOR",
+    "title": "死锁排查",
+    "text": "两个事务发生死锁时，如何获取证据、还原锁依赖，并减少重现概率？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "获取死锁日志",
+        "weight": 25,
+        "keywords": [
+          "死锁日志",
+          "SHOW ENGINE"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "分析锁等待",
+        "weight": 25,
+        "keywords": [
+          "锁等待",
+          "依赖"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "统一加锁顺序",
+        "weight": 25,
+        "keywords": [
+          "顺序",
+          "索引"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "短事务和重试",
+        "weight": 25,
+        "keywords": [
+          "短事务",
+          "重试"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mysql-06",
+    "tag": "mysql",
+    "difficulty": "SENIOR",
+    "title": "大分页优化",
+    "text": "数据表增长后，深分页查询越来越慢，你会如何分析和改进？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "offset 成本",
+        "weight": 25,
+        "keywords": [
+          "offset",
+          "扫描"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "游标分页",
+        "weight": 25,
+        "keywords": [
+          "游标",
+          "主键"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "覆盖索引与延迟关联",
+        "weight": 25,
+        "keywords": [
+          "覆盖",
+          "延迟关联"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "一致性与产品权衡",
+        "weight": 25,
+        "keywords": [
+          "一致性",
+          "跳页"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "redis-01",
+    "tag": "redis",
+    "difficulty": "JUNIOR",
+    "title": "缓存的收益与代价",
+    "text": "为什么在 Java 服务中使用 Redis 缓存？什么数据不适合缓存？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "延迟和数据库压力",
+        "weight": 25,
+        "keywords": [
+          "延迟",
+          "压力"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "缓存的数据特征",
+        "weight": 25,
+        "keywords": [
+          "热点",
+          "读多写少"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "过期与容量",
+        "weight": 25,
+        "keywords": [
+          "过期",
+          "容量"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "一致性代价",
+        "weight": 25,
+        "keywords": [
+          "一致性",
+          "失效"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "redis-02",
+    "tag": "redis",
+    "difficulty": "JUNIOR",
+    "title": "Redis 数据结构",
+    "text": "介绍 Redis 常用数据结构，并分别举出一个合适的业务场景。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "字符串",
+        "weight": 25,
+        "keywords": [
+          "String",
+          "计数"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "哈希与集合",
+        "weight": 25,
+        "keywords": [
+          "Hash",
+          "Set"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "有序集合",
+        "weight": 25,
+        "keywords": [
+          "ZSet",
+          "排行"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "按访问模式选择",
+        "weight": 25,
+        "keywords": [
+          "场景",
+          "访问"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "redis-03",
+    "tag": "redis",
+    "difficulty": "MID",
+    "title": "穿透击穿与雪崩",
+    "text": "区分缓存穿透、击穿和雪崩，并给出各自的防护方式。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "穿透与过滤",
+        "weight": 25,
+        "keywords": [
+          "穿透",
+          "布隆"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "击穿与热点重建",
+        "weight": 25,
+        "keywords": [
+          "击穿",
+          "互斥"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "雪崩与过期打散",
+        "weight": 25,
+        "keywords": [
+          "雪崩",
+          "随机"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "限流与降级",
+        "weight": 25,
+        "keywords": [
+          "限流",
+          "降级"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "redis-04",
+    "tag": "redis",
+    "difficulty": "MID",
+    "title": "缓存与数据库一致性",
+    "text": "先更新数据库再删除缓存是否万无一失？分析竞态和删除失败的处理。",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "更新与失效顺序",
+        "weight": 25,
+        "keywords": [
+          "数据库",
+          "删除缓存"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "并发竞态",
+        "weight": 25,
+        "keywords": [
+          "并发",
+          "旧值"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "可靠失效",
+        "weight": 25,
+        "keywords": [
+          "重试",
+          "消息"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "一致性边界",
+        "weight": 25,
+        "keywords": [
+          "最终一致",
+          "窗口"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "redis-05",
+    "tag": "redis",
+    "difficulty": "SENIOR",
+    "title": "分布式锁的边界",
+    "text": "用 Redis 实现分布式锁时，怎样处理原子加锁、安全解锁、续期和过期后的旧持有者？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "原子加锁与过期",
+        "weight": 25,
+        "keywords": [
+          "NX",
+          "PX"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "令牌与原子解锁",
+        "weight": 25,
+        "keywords": [
+          "令牌",
+          "Lua"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "续期及失效",
+        "weight": 25,
+        "keywords": [
+          "续期",
+          "过期"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "围栏与正确性边界",
+        "weight": 25,
+        "keywords": [
+          "fencing",
+          "围栏"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "redis-06",
+    "tag": "redis",
+    "difficulty": "SENIOR",
+    "title": "热点 Key 治理",
+    "text": "单个热点 Key 导致 Redis 节点负载很高时，如何识别并治理？",
+    "rubric": [
+      {
+        "id": "r1",
+        "point": "识别热点",
+        "weight": 25,
+        "keywords": [
+          "监控",
+          "hotkey"
+        ]
+      },
+      {
+        "id": "r2",
+        "point": "本地缓存",
+        "weight": 25,
+        "keywords": [
+          "本地缓存",
+          "过期"
+        ]
+      },
+      {
+        "id": "r3",
+        "point": "分片与读扩散",
+        "weight": 25,
+        "keywords": [
+          "分片",
+          "副本"
+        ]
+      },
+      {
+        "id": "r4",
+        "point": "保护与一致性权衡",
+        "weight": 25,
+        "keywords": [
+          "限流",
+          "一致性"
+        ]
+      }
+    ]
+  }
+]
