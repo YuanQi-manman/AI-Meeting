@@ -1,10 +1,15 @@
 package cn.aimeeting;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import cn.aimeeting.interview.InterviewJobRunner;
+import cn.aimeeting.ai.InterviewAi;
+import cn.aimeeting.catalog.CatalogService;
+import cn.aimeeting.catalog.CatalogModels.BankQuestion;
 import cn.aimeeting.interview.InterviewService;
 import cn.aimeeting.interview.InterviewModels.*;
 import cn.aimeeting.project.ProjectService;
@@ -26,6 +31,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest
@@ -36,6 +42,8 @@ class PlatformIntegrationTest {
     @Autowired ObjectMapper mapper;
     @Autowired InterviewJobRunner runner;
     @Autowired InterviewService service;
+    @Autowired CatalogService catalog;
+    @MockitoSpyBean InterviewAi ai;
     @Autowired JdbcTemplate jdbc;
     @Autowired ProjectService projects;
     record Account(MockHttpSession session, String id, String username) {}
@@ -134,6 +142,14 @@ class PlatformIntegrationTest {
         mvc.perform(get("/api/questions").session(a.session).param("size","0")).andExpect(status().isBadRequest());
         mvc.perform(get("/api/not-a-route").session(a.session)).andExpect(status().isNotFound());
     }
+    @Test void difficultyFallbackPrefersAdjacentLevelEvenWhenOtherKeywordsMatch() {
+        var selected = catalog.retrieve(List.of("java"), "SENIOR", 5, "HashMap hash equals 链表 红黑树");
+        assertThat(selected).extracting(BankQuestion::difficulty)
+                .containsExactly("SENIOR", "SENIOR", "SENIOR", "MID", "MID");
+        assertThat(catalog.retrieve(List.of("java"), "JUNIOR", 7, "虚拟线程"))
+                .extracting(BankQuestion::difficulty).doesNotContain("SENIOR");
+    }
+
     @Test void projectDetailListsIndexedFilesAndEnforcesOwnership() throws Exception {
         var a = register(); var other = register();
         var archive = zip(Map.of("README.md", "# Order Service", "src/OrderController.java", "class OrderController {}"));
@@ -208,6 +224,30 @@ class PlatformIntegrationTest {
         assertThat(settle(a,id).status()).isEqualTo(Status.COMPLETED);
         assertThat(service.report(a.id,id).questions()).hasSize(2);
     }
+    @Test void retryAfterFailedFollowUpReusesVerifiedScore() throws Exception {
+        var account = register();
+        String id = create(account, true).path("id").asText();
+        String questionId = settle(account, id).currentQuestionId();
+        doThrow(new IllegalStateException("follow-up unavailable")).doCallRealMethod()
+                .when(ai).followUp(any(), anyString(), any(), any(), isNull());
+        service.submit(account.id, id, new InterviewService.Submit(questionId,
+                "我暂时还没有想好具体的实现，可以再给我一个相关的例子吗？", UUID.randomUUID().toString()));
+        var failed = settle(account, id);
+        assertThat(failed.status()).isEqualTo(Status.ANSWER_FAILED);
+        var score = failed.questions().getFirst().evaluation();
+        assertThat(score).isNotNull();
+        assertThat(failed.questions()).hasSize(3);
+
+        service.retry(account.id, id);
+        var resumed = settle(account, id);
+        assertThat(resumed.status()).isEqualTo(Status.ACTIVE);
+        assertThat(resumed.questions().getFirst().evaluation()).isEqualTo(score);
+        assertThat(resumed.questions().get(1).parentId()).isEqualTo(questionId);
+        assertThat(resumed.questions()).hasSize(4);
+        verify(ai, times(1)).evaluate(any(), anyString(), isNull());
+        verify(ai, times(2)).followUp(any(), anyString(), any(), any(), isNull());
+    }
+
     @Test void quotaIsChargedOnceAndCancelledSessionsRemainInHistory() throws Exception {
         var a = register();
         for (int i=0;i<5;i++) { String id = create(a,false).path("id").asText(); service.cancel(a.id,id); }
@@ -224,6 +264,48 @@ class PlatformIntegrationTest {
         assertThat(service.quota(a.id).used()).isEqualTo(3);
         mvc.perform(post("/api/interviews").session(a.session).with(csrf()).contentType("application/json").content("{\"tags\":[\"unknown\"],\"difficulty\":\"MID\",\"questionCount\":3}")).andExpect(status().isBadRequest());
     }
+    @Test void concurrentReplayCreatesOneInterviewEvenOnLastQuota() throws Exception {
+        var account = register();
+        jdbc.update("INSERT INTO daily_usage(user_id,usage_date,used) VALUES (?,?,4)",
+                account.id, java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")));
+        String body = mapper.writeValueAsString(Map.of("requestId", UUID.randomUUID().toString(),
+                "tags", List.of("java"), "difficulty", "MID", "questionCount", 3));
+        var barrier = new CyclicBarrier(2);
+        Callable<String> submit = () -> {
+            barrier.await(5, TimeUnit.SECONDS);
+            var response = mvc.perform(post("/api/interviews").session(account.session).with(csrf())
+                    .contentType("application/json").content(body)).andExpect(status().isAccepted())
+                    .andReturn().getResponse();
+            return response.getHeader("Location");
+        };
+        try (var executor = Executors.newFixedThreadPool(2)) {
+            var first = executor.submit(submit);
+            var second = executor.submit(submit);
+            assertThat(first.get(10, TimeUnit.SECONDS)).isNotBlank().isEqualTo(second.get(10, TimeUnit.SECONDS));
+        }
+        assertThat(service.quota(account.id).used()).isEqualTo(5);
+        var history = service.history(account.id, 0, 20);
+        assertThat(history.total()).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM interview_job WHERE session_id=?",
+                Integer.class, history.items().getFirst().id())).isEqualTo(1);
+    }
+
+    @Test void creationIdIsScopedToUserAndCannotBeReusedWithDifferentParameters() throws Exception {
+        var account = register();
+        var other = register();
+        String body = mapper.writeValueAsString(Map.of("requestId", UUID.randomUUID().toString(),
+                "tags", List.of("java"), "difficulty", "MID", "questionCount", 3));
+        for (var user : List.of(account, other)) {
+            mvc.perform(post("/api/interviews").session(user.session).with(csrf())
+                    .contentType("application/json").content(body)).andExpect(status().isAccepted());
+            assertThat(service.history(user.id, 0, 20).total()).isEqualTo(1);
+        }
+        mvc.perform(post("/api/interviews").session(account.session).with(csrf())
+                .contentType("application/json").content(body.replace("MID", "SENIOR")))
+                .andExpect(status().isConflict());
+        assertThat(service.quota(account.id).used()).isEqualTo(1);
+    }
+
     @Test void concurrentCreationCannotSpendTheLastQuotaTwice() throws Exception {
         var a = register();
         jdbc.update("INSERT INTO daily_usage(user_id,usage_date,used) VALUES (?,?,4)", a.id, java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")));
@@ -261,6 +343,24 @@ class PlatformIntegrationTest {
         assertThat(settle(a,id).status()).isEqualTo(Status.ACTIVE);
         assertThat(service.detail(a.id,id).questions()).hasSize(3);
         assertThat(jdbc.queryForObject("SELECT attempts FROM interview_job WHERE session_id=?",Integer.class,id)).isEqualTo(2);
+    }
+    @Test void terminalSseReleasesQuotaAfterReplayAndHonorsTheCursor() throws Exception {
+        var a = register();
+        var id = create(a, false).path("id").asText();
+        service.cancel(a.id, id);
+        for (int replay = 0; replay < 4; replay++) {
+            var request = mvc.perform(get("/api/interviews/{id}/events", id).session(a.session)
+                    .accept("text/event-stream")).andExpect(request().asyncStarted()).andReturn();
+            request.getAsyncResult(3000);
+            assertThat(request.getResponse().getContentAsString(StandardCharsets.UTF_8)).contains("CANCELLED");
+        }
+        long cursor = service.detail(a.id, id).lastEventId();
+        var request = mvc.perform(get("/api/interviews/{id}/events", id).session(a.session)
+                .accept("text/event-stream").header("Last-Event-ID", cursor))
+                .andExpect(request().asyncStarted()).andReturn();
+        request.getAsyncResult(3000);
+        assertThat(request.getResponse().getContentAsString(StandardCharsets.UTF_8))
+                .contains("event:connected").doesNotContain("CANCELLED");
     }
     @Test void failedJobsAreVisibleAndRetriesDoNotChargeQuota() throws Exception {
         var a=register();String id=create(a,false).path("id").asText();

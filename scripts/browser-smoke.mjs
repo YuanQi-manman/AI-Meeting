@@ -69,9 +69,21 @@ try {
   await page.getByText('Spring', { exact: true }).click();
   await page.locator('#resume').fill('使用 Java、Spring Boot 和 MySQL 开发过订单项目，负责事务管理。');
   await page.screenshot({ path: join(out, '04-new.png'), fullPage: true });
+  // 后端已提交创建事务，但前端没拿到响应正文。重试应回到同一场面试。
+  let createdId;
+  await page.route('**/api/interviews', async (route) => {
+    const response = await route.fetch();
+    assert.equal(response.status(), 202);
+    createdId = (await response.json()).id;
+    await route.fulfill({ status: 202, contentType: 'application/json', body: '' });
+  }, { times: 1 });
+  await page.locator('#new-form button[type=submit]').click();
+  await page.waitForFunction(() => document.querySelector('#new-error')?.textContent.includes('未收到面试编号'));
   await page.locator('#new-form button[type=submit]').click();
   await page.waitForSelector('#answer', { timeout: 20000 });
   const interviewId = new URL(page.url()).hash.split('/')[2];
+  assert.equal(interviewId, createdId);
+  assert.equal(await page.evaluate(async () => (await (await fetch('/api/quota')).json()).used), 1);
   await page.locator('#answer').fill('未提交的回答草稿，刷新后应该继续保留。');
   await page.reload();
   await page.waitForSelector('#answer');
@@ -187,6 +199,7 @@ try {
   const result = {
     result: 'PASS',
     submissions,
+    creationReplay: interviewId === createdId,
     reportQuestions: report.questions.length,
     sseReplay: replayVerified,
     mobileWidths: [390],

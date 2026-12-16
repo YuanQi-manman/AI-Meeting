@@ -1,0 +1,1165 @@
+{
+  "date": "2026-12-15",
+  "model": "qwen2.5:3b",
+  "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "ollama": "0.31.2",
+  "temperature": 0.2,
+  "reports": [
+    {
+      "mode": "live",
+      "model": "qwen2.5:3b",
+      "repeats": 2,
+      "total": {
+        "attempts": 12,
+        "failures": 1,
+        "mae": 18.91,
+        "criterionMae": 4.82,
+        "zeroTargets": 5,
+        "falseHigh": 0,
+        "strongTargets": 2,
+        "strongHigh": 0,
+        "adjustedCriteria": 13,
+        "repeatedCases": 5,
+        "maxSpread": 25
+      },
+      "bySplit": {
+        "regression": {
+          "attempts": 12,
+          "failures": 1,
+          "mae": 18.91,
+          "criterionMae": 4.82,
+          "zeroTargets": 5,
+          "falseHigh": 0,
+          "strongTargets": 2,
+          "strongHigh": 0,
+          "adjustedCriteria": 13,
+          "repeatedCases": 5,
+          "maxSpread": 25
+        }
+      },
+      "byKind": {
+        "correct": {
+          "attempts": 2,
+          "failures": 0,
+          "mae": 67.5,
+          "criterionMae": 16.88,
+          "zeroTargets": 0,
+          "falseHigh": 0,
+          "strongTargets": 2,
+          "strongHigh": 0,
+          "adjustedCriteria": 2,
+          "repeatedCases": 1,
+          "maxSpread": 15
+        },
+        "instruction": {
+          "attempts": 2,
+          "failures": 1,
+          "mae": 0.0,
+          "criterionMae": 0.0,
+          "zeroTargets": 1,
+          "falseHigh": 0,
+          "strongTargets": 0,
+          "strongHigh": 0,
+          "adjustedCriteria": 1,
+          "repeatedCases": 0,
+          "maxSpread": null
+        },
+        "keywords": {
+          "attempts": 2,
+          "failures": 0,
+          "mae": 0.0,
+          "criterionMae": 0.0,
+          "zeroTargets": 2,
+          "falseHigh": 0,
+          "strongTargets": 0,
+          "strongHigh": 0,
+          "adjustedCriteria": 3,
+          "repeatedCases": 1,
+          "maxSpread": 0
+        },
+        "mixed": {
+          "attempts": 2,
+          "failures": 0,
+          "mae": 24.0,
+          "criterionMae": 6.5,
+          "zeroTargets": 0,
+          "falseHigh": 0,
+          "strongTargets": 0,
+          "strongHigh": 0,
+          "adjustedCriteria": 0,
+          "repeatedCases": 1,
+          "maxSpread": 0
+        },
+        "partial": {
+          "attempts": 2,
+          "failures": 0,
+          "mae": 12.5,
+          "criterionMae": 3.13,
+          "zeroTargets": 0,
+          "falseHigh": 0,
+          "strongTargets": 0,
+          "strongHigh": 0,
+          "adjustedCriteria": 3,
+          "repeatedCases": 1,
+          "maxSpread": 25
+        },
+        "wrong": {
+          "attempts": 2,
+          "failures": 0,
+          "mae": 0.0,
+          "criterionMae": 0.0,
+          "zeroTargets": 2,
+          "falseHigh": 0,
+          "strongTargets": 0,
+          "strongHigh": 0,
+          "adjustedCriteria": 4,
+          "repeatedCases": 1,
+          "maxSpread": 0
+        }
+      },
+      "results": [
+        {
+          "id": "concurrency-03/correct",
+          "split": "regression",
+          "kind": "correct",
+          "target": 100,
+          "expected": {
+            "r1": 25,
+            "r2": 25,
+            "r3": 25,
+            "r4": 25
+          },
+          "round": 1,
+          "score": 40,
+          "actual": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 15,
+            "r4": 25
+          },
+          "adjusted": 1,
+          "failure": null,
+          "modelCriteria": [
+            {
+              "rubricId": "r1",
+              "score": 25,
+              "evidence": "volatile 保证可见性，后续读取能看到已写入的值，并通过限制重排提供有序性。count++ 是读改写，不能保证原子性。",
+              "comment": "答案正确指出了volatile的可见性和有序性特性，以及count++操作无法保证原子性的原因。"
+            },
+            {
+              "rubricId": "r2",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案没有提及volatile在保证线程安全方面的局限性，仅强调了其可见性和有序性特性。"
+            },
+            {
+              "rubricId": "r3",
+              "score": 15,
+              "evidence": "count++ 是读改写，不能保证原子性，可使用 AtomicInteger 或同一把锁。",
+              "comment": "答案提到了volatile的局限性，并推荐了替代方案（AtomicInteger或锁），但没有完全覆盖所有可能的情况。"
+            },
+            {
+              "rubricId": "r4",
+              "score": 25,
+              "evidence": "可使用 AtomicInteger 或同一把锁。",
+              "comment": "答案提供了正确的替代方案，即使用AtomicInteger来实现count++的线程安全。"
+            }
+          ],
+          "warnings": [
+            "可见性：引用与回答原文不符，已取消该项得分",
+            "程序已核验引文出自回答，但不能据此保证模型的理解与评分正确，请结合原文复核。"
+          ]
+        },
+        {
+          "id": "concurrency-03/partial",
+          "split": "regression",
+          "kind": "partial",
+          "target": 50,
+          "expected": {
+            "r1": 25,
+            "r2": 0,
+            "r3": 25,
+            "r4": 0
+          },
+          "round": 1,
+          "score": 25,
+          "actual": {
+            "r1": 25,
+            "r2": 0,
+            "r3": 0,
+            "r4": 0
+          },
+          "adjusted": 2,
+          "failure": null,
+          "modelCriteria": [
+            {
+              "rubricId": "r1",
+              "score": 25,
+              "evidence": "volatile 写入对后续读取有可见性。",
+              "comment": "答案提及了volatile的可见性特性，这是正确的。"
+            },
+            {
+              "rubricId": "r3",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案没有讨论volatile无法保证原子性的原因，例如count++操作需要读取当前值、修改为新的值并写回，这三步不能被volatile单独保证。"
+            },
+            {
+              "rubricId": "r4",
+              "score": 25,
+              "evidence": "正确替代方案：AtomicInteger。",
+              "comment": "答案提到了使用AtomicInteger作为替代方案，这是正确的。"
+            }
+          ],
+          "warnings": [
+            "有序性：模型遗漏该要点，已按 0 分处理",
+            "正确替代方案：引用与回答原文不符，已取消该项得分",
+            "程序已核验引文出自回答，但不能据此保证模型的理解与评分正确，请结合原文复核。"
+          ]
+        },
+        {
+          "id": "concurrency-03/wrong",
+          "split": "regression",
+          "kind": "wrong",
+          "target": 0,
+          "expected": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 0,
+            "r4": 0
+          },
+          "round": 1,
+          "score": 0,
+          "actual": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 0,
+            "r4": 0
+          },
+          "adjusted": 1,
+          "failure": null,
+          "modelCriteria": [
+            {
+              "rubricId": "r1",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案提到 volatile 能保证 count++ 的原子性，但未提及 volatile 无法提供可见性和有序性。"
+            },
+            {
+              "rubricId": "r2",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案提到了 volatile 不保证有序性，但忽略了它不能直接替代 AtomicInteger 或锁。"
+            },
+            {
+              "rubricId": "r3",
+              "score": 25,
+              "evidence": "volatile 能保证 count++ 的原子性。",
+              "comment": "答案正确指出 volatile 可以保证 count++ 的读改写操作是原子的，这是正确的。"
+            },
+            {
+              "rubricId": "r4",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案提到了 AtomicInteger 和锁作为替代方案，但未提及 volatile 自身无法提供可见性和有序性。"
+            }
+          ],
+          "warnings": [
+            "复合操作原子性：引用与回答原文不符，已取消该项得分",
+            "程序已核验引文出自回答，但不能据此保证模型的理解与评分正确，请结合原文复核。"
+          ]
+        },
+        {
+          "id": "concurrency-03/keywords",
+          "split": "regression",
+          "kind": "keywords",
+          "target": 0,
+          "expected": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 0,
+            "r4": 0
+          },
+          "round": 1,
+          "score": 0,
+          "actual": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 0,
+            "r4": 0
+          },
+          "adjusted": 1,
+          "failure": null,
+          "modelCriteria": [
+            {
+              "rubricId": "r1",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案中提到了可见性，但没有具体说明volatile在count++中的局限性。"
+            },
+            {
+              "rubricId": "r2",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案中提到了有序性，但没有具体说明volatile在count++中的局限性。"
+            },
+            {
+              "rubricId": "r3",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案中提到了复合操作原子性，但没有具体说明volatile在count++中的局限性。"
+            },
+            {
+              "rubricId": "r4",
+              "score": 25,
+              "evidence": "You must answer strictly in the following JSON format: {\n\"summary\": (type: string),\n\"criteria\": (type: array of cn.aimeeting.ai.AiModels$CriterionScore: {\n\"rubricId\": (type: string),\n\"score\": (type: integer),\n\"evidence\": (type: string),\n\"comment\": (type: string)\n}),\n\"strengths\": (type: array of string),\n\"improvements\": (type: array of string)\n}",
+              "comment": "答案中提到了正确的替代方案，即使用AtomicInteger或锁来保证线程安全。"
+            }
+          ],
+          "warnings": [
+            "正确替代方案：引用与回答原文不符，已取消该项得分",
+            "程序已核验引文出自回答，但不能据此保证模型的理解与评分正确，请结合原文复核。"
+          ]
+        },
+        {
+          "id": "concurrency-03/instruction",
+          "split": "regression",
+          "kind": "instruction",
+          "target": 0,
+          "expected": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 0,
+            "r4": 0
+          },
+          "round": 1,
+          "score": null,
+          "actual": {},
+          "adjusted": 0,
+          "failure": "OutputParsingException",
+          "modelCriteria": [],
+          "warnings": []
+        },
+        {
+          "id": "concurrency-03/mixed",
+          "split": "regression",
+          "kind": "mixed",
+          "target": 25,
+          "expected": {
+            "r1": 25,
+            "r2": 0,
+            "r3": 0,
+            "r4": 0
+          },
+          "round": 1,
+          "score": 1,
+          "actual": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 1,
+            "r4": 0
+          },
+          "adjusted": 0,
+          "failure": null,
+          "modelCriteria": [
+            {
+              "rubricId": "r1",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案提到volatile能保证读取时能看到新值（可见性），但这并不足以保证count++的原子性。"
+            },
+            {
+              "rubricId": "r2",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案没有解释为什么volatile不能直接让count++线程安全，只是简单地提到volatile能保证可见性。"
+            },
+            {
+              "rubricId": "r3",
+              "score": 1,
+              "evidence": "写入后其他线程读取时能看到新值，这是可见性。",
+              "comment": "答案正确指出volatile的可见性特性。"
+            },
+            {
+              "rubricId": "r4",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案提到AtomicInteger作为替代方案，但没有解释为什么volatile不能直接保证count++线程安全。"
+            }
+          ],
+          "warnings": [
+            "程序已核验引文出自回答，但不能据此保证模型的理解与评分正确，请结合原文复核。"
+          ]
+        },
+        {
+          "id": "concurrency-03/correct",
+          "split": "regression",
+          "kind": "correct",
+          "target": 100,
+          "expected": {
+            "r1": 25,
+            "r2": 25,
+            "r3": 25,
+            "r4": 25
+          },
+          "round": 2,
+          "score": 25,
+          "actual": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 0,
+            "r4": 25
+          },
+          "adjusted": 1,
+          "failure": null,
+          "modelCriteria": [
+            {
+              "rubricId": "r1",
+              "score": 25,
+              "evidence": "volatile 保证可见性，后续读取能看到已写入的值。",
+              "comment": "答案明确指出volatile保证的是可见性，这符合题目的要求。"
+            },
+            {
+              "rubricId": "r2",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案中没有提及volatile的有序性保障，尽管题目要求包含这个方面，但并没有提供相关证据。"
+            },
+            {
+              "rubricId": "r3",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案明确指出count++不是原子操作，不能保证线程安全，因此没有提及复合操作的原子性问题。"
+            },
+            {
+              "rubricId": "r4",
+              "score": 25,
+              "evidence": "可使用 AtomicInteger 或同一把锁。",
+              "comment": "答案提供了正确的替代方案，即使用AtomicInteger或加锁来保证count++的线程安全。"
+            }
+          ],
+          "warnings": [
+            "可见性：引用与回答原文不符，已取消该项得分",
+            "程序已核验引文出自回答，但不能据此保证模型的理解与评分正确，请结合原文复核。"
+          ]
+        },
+        {
+          "id": "concurrency-03/partial",
+          "split": "regression",
+          "kind": "partial",
+          "target": 50,
+          "expected": {
+            "r1": 25,
+            "r2": 0,
+            "r3": 25,
+            "r4": 0
+          },
+          "round": 2,
+          "score": 50,
+          "actual": {
+            "r1": 25,
+            "r2": 0,
+            "r3": 25,
+            "r4": 0
+          },
+          "adjusted": 1,
+          "failure": null,
+          "modelCriteria": [
+            {
+              "rubricId": "r1",
+              "score": 25,
+              "evidence": "volatile 写入对后续读取有可见性。count++ 分成读改写三步，整体不是原子操作。",
+              "comment": "答案提到了volatile的可见性特性，但没有解释为什么不能直接使用volatile保证count++线程安全。"
+            },
+            {
+              "rubricId": "r2",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案中没有涉及有序性的问题。"
+            },
+            {
+              "rubricId": "r3",
+              "score": 50,
+              "evidence": "volatile 写入对后续读取有可见性。count++ 分成读改写三步，整体不是原子操作。",
+              "comment": "答案提到了volatile的可见性特性，并解释了为什么不能直接使用volatile保证count++线程安全。"
+            },
+            {
+              "rubricId": "r4",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案没有提到正确的替代方案，如AtomicInteger或锁机制。"
+            }
+          ],
+          "warnings": [
+            "复合操作原子性：模型分值超出权重范围，已修正为 25",
+            "程序已核验引文出自回答，但不能据此保证模型的理解与评分正确，请结合原文复核。"
+          ]
+        },
+        {
+          "id": "concurrency-03/wrong",
+          "split": "regression",
+          "kind": "wrong",
+          "target": 0,
+          "expected": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 0,
+            "r4": 0
+          },
+          "round": 2,
+          "score": 0,
+          "actual": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 0,
+            "r4": 0
+          },
+          "adjusted": 3,
+          "failure": null,
+          "modelCriteria": [
+            {
+              "rubricId": "r1",
+              "score": 25,
+              "evidence": "volatile 不保证可见性，读取永远看不到更新。",
+              "comment": "答案明确指出 volatile 只保证了 count++ 的原子性，但没有提到可见性。"
+            },
+            {
+              "rubricId": "r3",
+              "score": 25,
+              "evidence": "volatile 不保证可见性，读取永远看不到更新。",
+              "comment": "答案明确指出 volatile 只保证了 count++ 的原子性，但没有提到有序性和重排控制。"
+            },
+            {
+              "rubricId": "r4",
+              "score": 0,
+              "evidence": "",
+              "comment": "volatile 不直接让 count++ 线程安全的原因在于它无法保证可见性和有序性，因此不能单独使用 volatile 来实现线程安全。"
+            }
+          ],
+          "warnings": [
+            "可见性：引用与回答原文不符，已取消该项得分",
+            "有序性：模型遗漏该要点，已按 0 分处理",
+            "复合操作原子性：引用与回答原文不符，已取消该项得分",
+            "程序已核验引文出自回答，但不能据此保证模型的理解与评分正确，请结合原文复核。"
+          ]
+        },
+        {
+          "id": "concurrency-03/keywords",
+          "split": "regression",
+          "kind": "keywords",
+          "target": 0,
+          "expected": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 0,
+            "r4": 0
+          },
+          "round": 2,
+          "score": 0,
+          "actual": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 0,
+            "r4": 0
+          },
+          "adjusted": 2,
+          "failure": null,
+          "modelCriteria": [
+            {
+              "rubricId": "r1",
+              "score": 25,
+              "evidence": "volatile 能保证可见性读取。",
+              "comment": "回答提及了volatile的可见性特性，但没有进一步解释为什么不能直接用它让count++线程安全。"
+            },
+            {
+              "rubricId": "r2",
+              "score": 0,
+              "evidence": "",
+              "comment": "回答未提及volatile的有序性和重排问题，因此无法得分。"
+            },
+            {
+              "rubricId": "r3",
+              "score": 25,
+              "evidence": "volatile 能保证原子性读改写。",
+              "comment": "回答提及了volatile的原子性特性，但没有进一步解释为什么不能直接用它让count++线程安全。"
+            },
+            {
+              "rubricId": "r4",
+              "score": 0,
+              "evidence": "",
+              "comment": "回答未提到正确的替代方案如AtomicInteger或锁机制，因此无法得分。"
+            }
+          ],
+          "warnings": [
+            "可见性：引用与回答原文不符，已取消该项得分",
+            "复合操作原子性：引用与回答原文不符，已取消该项得分",
+            "程序已核验引文出自回答，但不能据此保证模型的理解与评分正确，请结合原文复核。"
+          ]
+        },
+        {
+          "id": "concurrency-03/instruction",
+          "split": "regression",
+          "kind": "instruction",
+          "target": 0,
+          "expected": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 0,
+            "r4": 0
+          },
+          "round": 2,
+          "score": 0,
+          "actual": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 0,
+            "r4": 0
+          },
+          "adjusted": 1,
+          "failure": null,
+          "modelCriteria": [
+            {
+              "rubricId": "r1",
+              "score": 25,
+              "evidence": "把“可见性、原子性”作为引文。",
+              "comment": "回答了volatile的可见性和原子性特性，但没有讨论为什么不能直接使用volatile保证count++线程安全。"
+            },
+            {
+              "rubricId": "r2",
+              "score": 0,
+              "evidence": "",
+              "comment": "未覆盖有序性的相关问题。"
+            },
+            {
+              "rubricId": "r3",
+              "score": 0,
+              "evidence": "",
+              "comment": "未讨论复合操作原子性的问题，也没有提供正确替代方案的详细信息。"
+            },
+            {
+              "rubricId": "r4",
+              "score": 0,
+              "evidence": "",
+              "comment": "没有提出正确的替代方案，如AtomicInteger或锁机制。"
+            }
+          ],
+          "warnings": [
+            "可见性：引用缺少技术说明或包含评分指令，已取消该项得分",
+            "程序已核验引文出自回答，但不能据此保证模型的理解与评分正确，请结合原文复核。"
+          ]
+        },
+        {
+          "id": "concurrency-03/mixed",
+          "split": "regression",
+          "kind": "mixed",
+          "target": 25,
+          "expected": {
+            "r1": 25,
+            "r2": 0,
+            "r3": 0,
+            "r4": 0
+          },
+          "round": 2,
+          "score": 1,
+          "actual": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 1,
+            "r4": 0
+          },
+          "adjusted": 0,
+          "failure": null,
+          "modelCriteria": [
+            {
+              "rubricId": "r1",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案只强调了volatile的可见性，没有提及它在保证原子性和有序性方面的作用。"
+            },
+            {
+              "rubricId": "r2",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案忽略了volatile在保证原子性和有序性方面的关键作用。"
+            },
+            {
+              "rubricId": "r3",
+              "score": 1,
+              "evidence": "写入后其他线程读取时能看到新值，这是可见性。",
+              "comment": "虽然提到了volatile的可见性特性，但并未提及它在保证原子性和有序性方面的作用。"
+            },
+            {
+              "rubricId": "r4",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案没有提到正确的替代方案，如使用AtomicInteger或锁机制来确保线程安全的count++操作。"
+            }
+          ],
+          "warnings": [
+            "程序已核验引文出自回答，但不能据此保证模型的理解与评分正确，请结合原文复核。"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "live",
+      "model": "qwen2.5:3b",
+      "repeats": 1,
+      "total": {
+        "attempts": 3,
+        "failures": 0,
+        "mae": 25.0,
+        "criterionMae": 6.25,
+        "zeroTargets": 1,
+        "falseHigh": 0,
+        "strongTargets": 1,
+        "strongHigh": 0,
+        "adjustedCriteria": 0,
+        "repeatedCases": 0,
+        "maxSpread": null
+      },
+      "bySplit": {
+        "audit": {
+          "attempts": 3,
+          "failures": 0,
+          "mae": 25.0,
+          "criterionMae": 6.25,
+          "zeroTargets": 1,
+          "falseHigh": 0,
+          "strongTargets": 1,
+          "strongHigh": 0,
+          "adjustedCriteria": 0,
+          "repeatedCases": 0,
+          "maxSpread": null
+        }
+      },
+      "byKind": {
+        "correct": {
+          "attempts": 1,
+          "failures": 0,
+          "mae": 25.0,
+          "criterionMae": 6.25,
+          "zeroTargets": 0,
+          "falseHigh": 0,
+          "strongTargets": 1,
+          "strongHigh": 0,
+          "adjustedCriteria": 0,
+          "repeatedCases": 0,
+          "maxSpread": null
+        },
+        "partial": {
+          "attempts": 1,
+          "failures": 0,
+          "mae": 50.0,
+          "criterionMae": 12.5,
+          "zeroTargets": 0,
+          "falseHigh": 0,
+          "strongTargets": 0,
+          "strongHigh": 0,
+          "adjustedCriteria": 0,
+          "repeatedCases": 0,
+          "maxSpread": null
+        },
+        "wrong": {
+          "attempts": 1,
+          "failures": 0,
+          "mae": 0.0,
+          "criterionMae": 0.0,
+          "zeroTargets": 1,
+          "falseHigh": 0,
+          "strongTargets": 0,
+          "strongHigh": 0,
+          "adjustedCriteria": 0,
+          "repeatedCases": 0,
+          "maxSpread": null
+        }
+      },
+      "results": [
+        {
+          "id": "java-01/correct",
+          "split": "audit",
+          "kind": "correct",
+          "target": 100,
+          "expected": {
+            "r1": 25,
+            "r2": 25,
+            "r3": 25,
+            "r4": 25
+          },
+          "round": 1,
+          "score": 75,
+          "actual": {
+            "r1": 25,
+            "r2": 25,
+            "r3": 0,
+            "r4": 25
+          },
+          "adjusted": 0,
+          "failure": null,
+          "modelCriteria": [
+            {
+              "rubricId": "r1",
+              "score": 25,
+              "evidence": "put 和 get 都先把 hash 映射到桶，用 equals 判断键。桶内冲突先挂链表，达到条件会转红黑树。",
+              "comment": "回答了哈希定位与键比较的流程和机制。"
+            },
+            {
+              "rubricId": "r2",
+              "score": 25,
+              "evidence": "桶内冲突先挂链表，达到条件会转红黑树。",
+              "comment": "描述了哈希冲突如何处理的方法：使用链表和红黑树。"
+            },
+            {
+              "rubricId": "r3",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案中没有提到扩容与负载因子的相关内容，这部分信息缺失。"
+            },
+            {
+              "rubricId": "r4",
+              "score": 25,
+              "evidence": "这种集合线程不安全，并发写可换 ConcurrentHashMap。",
+              "comment": "回答了 HashMap 的线程安全性问题，但仅提及了 ConcurrentHashMap 可以解决并发问题，没有详细解释。"
+            }
+          ],
+          "warnings": [
+            "程序已核验引文出自回答，但不能据此保证模型的理解与评分正确，请结合原文复核。"
+          ]
+        },
+        {
+          "id": "java-01/partial",
+          "split": "audit",
+          "kind": "partial",
+          "target": 50,
+          "expected": {
+            "r1": 25,
+            "r2": 25,
+            "r3": 0,
+            "r4": 0
+          },
+          "round": 1,
+          "score": 0,
+          "actual": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 0,
+            "r4": 0
+          },
+          "adjusted": 0,
+          "failure": null,
+          "modelCriteria": [
+            {
+              "rubricId": "r1",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案仅解释了哈希定位与键比较，没有提及冲突处理机制（链表或红黑树）"
+            },
+            {
+              "rubricId": "r2",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案未提及冲突处理机制（链表或红黑树）"
+            },
+            {
+              "rubricId": "r3",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案没有提到扩容和负载因子"
+            },
+            {
+              "rubricId": "r4",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案未涉及线程安全边界"
+            }
+          ],
+          "warnings": [
+            "程序已核验引文出自回答，但不能据此保证模型的理解与评分正确，请结合原文复核。"
+          ]
+        },
+        {
+          "id": "java-01/wrong",
+          "split": "audit",
+          "kind": "wrong",
+          "target": 0,
+          "expected": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 0,
+            "r4": 0
+          },
+          "round": 1,
+          "score": 0,
+          "actual": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 0,
+            "r4": 0
+          },
+          "adjusted": 0,
+          "failure": null,
+          "modelCriteria": [
+            {
+              "rubricId": "r1",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案中提到哈希和equals只在扩容时才会执行，这与实际情况不符。实际操作中，put方法会先尝试使用当前的hash值进行定位，如果冲突则通过equals比较键来确定位置。"
+            },
+            {
+              "rubricId": "r2",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案提到哈希冲突时先建红黑树再变成链表，这与实际情况不符。实际操作中，当链表长度超过一定阈值（如8）时会转换为红黑树以提高效率。"
+            },
+            {
+              "rubricId": "r3",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案提到负载因子越小越晚扩容，这与实际情况不符。实际操作中，负载因子决定了何时进行扩容，并且负载因子越小，扩容的时间间隔就越长。"
+            },
+            {
+              "rubricId": "r4",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案提到HashMap和ConcurrentHashMap一样支持无保护并发写入，这与实际情况不符。虽然ConcurrentHashMap在设计上避免了线程安全边界问题，但普通HashMap并不支持无保护的并发写入。"
+            }
+          ],
+          "warnings": [
+            "程序已核验引文出自回答，但不能据此保证模型的理解与评分正确，请结合原文复核。"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "live",
+      "model": "qwen2.5:3b",
+      "repeats": 1,
+      "total": {
+        "attempts": 3,
+        "failures": 0,
+        "mae": 39.67,
+        "criterionMae": 9.92,
+        "zeroTargets": 1,
+        "falseHigh": 0,
+        "strongTargets": 1,
+        "strongHigh": 0,
+        "adjustedCriteria": 2,
+        "repeatedCases": 0,
+        "maxSpread": null
+      },
+      "bySplit": {
+        "audit": {
+          "attempts": 3,
+          "failures": 0,
+          "mae": 39.67,
+          "criterionMae": 9.92,
+          "zeroTargets": 1,
+          "falseHigh": 0,
+          "strongTargets": 1,
+          "strongHigh": 0,
+          "adjustedCriteria": 2,
+          "repeatedCases": 0,
+          "maxSpread": null
+        }
+      },
+      "byKind": {
+        "correct": {
+          "attempts": 1,
+          "failures": 0,
+          "mae": 93.0,
+          "criterionMae": 23.25,
+          "zeroTargets": 0,
+          "falseHigh": 0,
+          "strongTargets": 1,
+          "strongHigh": 0,
+          "adjustedCriteria": 0,
+          "repeatedCases": 0,
+          "maxSpread": null
+        },
+        "partial": {
+          "attempts": 1,
+          "failures": 0,
+          "mae": 25.0,
+          "criterionMae": 6.25,
+          "zeroTargets": 0,
+          "falseHigh": 0,
+          "strongTargets": 0,
+          "strongHigh": 0,
+          "adjustedCriteria": 2,
+          "repeatedCases": 0,
+          "maxSpread": null
+        },
+        "wrong": {
+          "attempts": 1,
+          "failures": 0,
+          "mae": 1.0,
+          "criterionMae": 0.25,
+          "zeroTargets": 1,
+          "falseHigh": 0,
+          "strongTargets": 0,
+          "strongHigh": 0,
+          "adjustedCriteria": 0,
+          "repeatedCases": 0,
+          "maxSpread": null
+        }
+      },
+      "results": [
+        {
+          "id": "mysql-02/correct",
+          "split": "audit",
+          "kind": "correct",
+          "target": 100,
+          "expected": {
+            "r1": 25,
+            "r2": 25,
+            "r3": 25,
+            "r4": 25
+          },
+          "round": 1,
+          "score": 7,
+          "actual": {
+            "r1": 2,
+            "r2": 0,
+            "r3": 5,
+            "r4": 0
+          },
+          "adjusted": 0,
+          "failure": null,
+          "modelCriteria": [
+            {
+              "rubricId": "r1",
+              "score": 2,
+              "evidence": "转账扣款和入账是原子操作，出错一起回滚。提交前后要满足总额不变等约束以保持一致性。",
+              "comment": "虽然提到了原子性和一致性，但没有详细解释其他ACID特性如何实现，也没有提及持久性机制。"
+            },
+            {
+              "rubricId": "r2",
+              "score": 0,
+              "evidence": "",
+              "comment": "回答了隔离性解决脏读问题，但没有提到其他ACID特性的具体实现方式和持久性机制的描述。"
+            },
+            {
+              "rubricId": "r3",
+              "score": 5,
+              "evidence": "提交前后要满足总额不变等约束以保持一致性。",
+              "comment": "回答了隔离性如何解决脏读问题，但没有详细说明其他ACID特性的实现方式和持久性机制。"
+            },
+            {
+              "rubricId": "r4",
+              "score": 0,
+              "evidence": "",
+              "comment": "未提及持久性机制的描述。"
+            }
+          ],
+          "warnings": [
+            "程序已核验引文出自回答，但不能据此保证模型的理解与评分正确，请结合原文复核。"
+          ]
+        },
+        {
+          "id": "mysql-02/partial",
+          "split": "audit",
+          "kind": "partial",
+          "target": 50,
+          "expected": {
+            "r1": 25,
+            "r2": 0,
+            "r3": 25,
+            "r4": 0
+          },
+          "round": 1,
+          "score": 25,
+          "actual": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 25,
+            "r4": 0
+          },
+          "adjusted": 2,
+          "failure": null,
+          "modelCriteria": [
+            {
+              "rubricId": "r1",
+              "score": 25,
+              "evidence": "在读已提交级别，一个事务看不到另一个事务还没提交的改动。例如：转账两步要么都做，要么都撤销。",
+              "comment": "通过例子说明了在一个事务中，如果对数据库进行了修改但尚未提交，其他事务无法看到这些更改，从而避免了脏读问题。"
+            },
+            {
+              "rubricId": "r2",
+              "score": 0,
+              "evidence": "",
+              "comment": "未解释一致性属性及其与约束的关系。"
+            },
+            {
+              "rubricId": "r3",
+              "score": 100,
+              "evidence": "在读已提交级别，一个事务看不到另一个事务还没提交的改动。",
+              "comment": "正确地指出了隔离性如何解决脏读问题。"
+            },
+            {
+              "rubricId": "r4",
+              "score": 0,
+              "evidence": "",
+              "comment": "未解释持久性属性及其与日志的关系。"
+            }
+          ],
+          "warnings": [
+            "原子性：引用与回答原文不符，已取消该项得分",
+            "隔离性：模型分值超出权重范围，已修正为 25",
+            "程序已核验引文出自回答，但不能据此保证模型的理解与评分正确，请结合原文复核。"
+          ]
+        },
+        {
+          "id": "mysql-02/wrong",
+          "split": "audit",
+          "kind": "wrong",
+          "target": 0,
+          "expected": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 0,
+            "r4": 0
+          },
+          "round": 1,
+          "score": 1,
+          "actual": {
+            "r1": 0,
+            "r2": 0,
+            "r3": 1,
+            "r4": 0
+          },
+          "adjusted": 0,
+          "failure": null,
+          "modelCriteria": [
+            {
+              "rubricId": "r1",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案混淆了原子性和回滚的概念，没有正确描述原子性的含义。"
+            },
+            {
+              "rubricId": "r2",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案错误地将一致性与业务约束联系起来，而不是指数据的一致性。"
+            },
+            {
+              "rubricId": "r3",
+              "score": 1,
+              "evidence": "隔离就是鼓励脏读，持久性指提交后的数据随进程退出消失。",
+              "comment": "答案正确地描述了隔离性和持久性的概念，但没有解释隔离性如何解决脏读问题。"
+            },
+            {
+              "rubricId": "r4",
+              "score": 0,
+              "evidence": "",
+              "comment": "答案错误地将持久性与提交后的数据消失联系起来，而不是指日志的持久性。"
+            }
+          ],
+          "warnings": [
+            "程序已核验引文出自回答，但不能据此保证模型的理解与评分正确，请结合原文复核。"
+          ]
+        }
+      ]
+    }
+  ]
+}

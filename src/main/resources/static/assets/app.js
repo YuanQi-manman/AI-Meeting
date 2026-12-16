@@ -82,7 +82,7 @@ async function interviewPage(id, version) {
     version !== state.version ||
     !location.hash.startsWith(`#/interview/${id}`) ||
     !state.user ||
-    d.status === 'COMPLETED'
+    ['COMPLETED', 'CANCELLED'].includes(d.status)
   )
     return;
   const source = new EventSource(
@@ -97,7 +97,9 @@ async function interviewPage(id, version) {
     connected('实时同步已连接');
     loadInterview(id).catch(() => {});
   });
-  source.addEventListener('state', () => {
+  source.addEventListener('state', (event) => {
+    const { status } = JSON.parse(event.data);
+    if (status === 'COMPLETED' || status === 'CANCELLED') source.close();
     loadInterview(id).catch((e) => toast(e.message, true));
   });
   source.addEventListener('progress', (event) => {
@@ -200,6 +202,38 @@ function openPracticeDialog(questionId) {
   dialog.showModal();
 }
 
+async function createInterview(body) {
+  const key = `ai-meeting:create:${state.user.id}`;
+  // 只缓存表单摘要和请求编号，避免在浏览器存储中保留简历原文。
+  const bytes = new TextEncoder().encode(JSON.stringify(body));
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const fingerprint = Array.from(new Uint8Array(digest)).join('.');
+  let pending = state.pendingCreation;
+  try {
+    pending = JSON.parse(sessionStorage.getItem(key)) ?? pending;
+  } catch {
+    // 存储不可用时仍可在当前页面重试。
+  }
+  if (pending?.key !== key || pending.fingerprint !== fingerprint) {
+    pending = { key, fingerprint, requestId: crypto.randomUUID() };
+  }
+  state.pendingCreation = pending;
+  try {
+    sessionStorage.setItem(key, JSON.stringify(pending));
+  } catch {
+    // 已在内存保留请求编号。
+  }
+  const result = await api('/interviews', { method: 'POST', body: { ...body, requestId: pending.requestId } });
+  if (!result?.id) throw new Error('未收到面试编号，请重试当前操作');
+  state.pendingCreation = null;
+  try {
+    sessionStorage.removeItem(key);
+  } catch {
+    // 存储不可用。
+  }
+  return result;
+}
+
 document.addEventListener('submit', async (event) => {
   const form = event.target;
   if (!['auth-form', 'new-form', 'answer-form', 'bank-filter', 'history-filter', 'project-form'].includes(form.id))
@@ -230,7 +264,7 @@ document.addEventListener('submit', async (event) => {
         consentToAi: fields.has('consentToAi'),
         projectId: fields.get('projectId') || $('#project-id')?.value || null,
       };
-      const d = await api('/interviews', { method: 'POST', body });
+      const d = await createInterview(body);
       location.hash = `#/interview/${d.id}`;
     } else if (form.id === 'project-form') {
       $('#project-error').textContent = '';
@@ -449,6 +483,7 @@ document.addEventListener('click', async (event) => {
       state.csrf = null;
       state.detail = null;
       state.report = null;
+      state.pendingCreation = null;
       state.pendingAnswer = null;
       state.version++;
       stopLive();
@@ -538,6 +573,7 @@ window.addEventListener('auth-expired', () => {
   state.user = null;
   state.csrf = null;
   state.pendingAnswer = null;
+  state.pendingCreation = null;
   state.version++;
   clearDrafts();
   stopLive();

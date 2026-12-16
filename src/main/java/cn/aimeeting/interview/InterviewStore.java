@@ -42,6 +42,11 @@ public class InterviewStore {
     public Job job(String id) {
         return jdbc.query("SELECT * FROM interview_job WHERE id=?", (rs, n) -> mapJob(rs, n), id).stream().findFirst().orElseThrow(ApiException::notFound);
     }
+    List<Job> expiredJobs() {
+        // 一次读取过期时的执行令牌，避免将已被接管的新一轮执行判为失败。
+        return jdbc.query("SELECT * FROM interview_job WHERE status='RUNNING' AND lease_until<? ORDER BY lease_until LIMIT 20",
+                (rs, n) -> mapJob(rs, n), now());
+    }
     public void event(String sessionId, String type, Object payload) {
         jdbc.update("INSERT INTO interview_event(session_id,event_type,payload_json,created_at) VALUES (?,?,?,?)", sessionId, type, json.write(payload), now());
         eventBus.publish(sessionId);

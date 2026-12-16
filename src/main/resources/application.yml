@@ -45,3 +45,4 @@ app:
     model: ${AI_MODEL:gpt-4.1-mini}
     api-key: ${AI_API_KEY:}
     timeout-seconds: ${AI_TIMEOUT_SECONDS:60}
+    scoring-schema: ${AI_SCORING_SCHEMA:true}

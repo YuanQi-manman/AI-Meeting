@@ -37,13 +37,31 @@ public class InterviewJobRunner {
         for (String id : ids) {
             if (!slots.tryAcquire()) break;
             String token = UUID.randomUUID().toString();
-            int claimed = store.jdbc().update("UPDATE interview_job SET status='RUNNING',run_token=?,lease_until=?,attempts=attempts+1 WHERE id=? AND status='PENDING'", token, store.now().plusMinutes(4), id);
-            if (claimed == 0) { slots.release(); continue; }
-            try { workers.execute(() -> { try { run(store.job(id)); } finally { slots.release(); } }); }
-            catch (RejectedExecutionException ex) {
-                slots.release();
-                store.jdbc().update("UPDATE interview_job SET status='PENDING',run_token=NULL,lease_until=NULL,attempts=attempts-1 WHERE id=? AND run_token=?", id, token);
+            boolean dispatched = false;
+            try {
+                int claimed = store.jdbc().update("""
+                        UPDATE interview_job SET status='RUNNING',run_token=?,lease_until=?,attempts=attempts+1
+                        WHERE id=? AND status='PENDING'
+                        """, token, store.now().plusMinutes(4), id);
+                if (claimed == 0) continue;
+                workers.execute(() -> runClaimed(id, token));
+                dispatched = true;
+            } catch (RejectedExecutionException ex) {
+                store.jdbc().update("""
+                        UPDATE interview_job SET status='PENDING',run_token=NULL,lease_until=NULL,attempts=attempts-1
+                        WHERE id=? AND status='RUNNING' AND run_token=?
+                        """, id, token);
+            } finally {
+                if (!dispatched) slots.release();
             }
+        }
+    }
+    private void runClaimed(String id, String token) {
+        try {
+            var job = store.job(id);
+            if ("RUNNING".equals(job.status()) && token.equals(job.runToken())) run(job);
+        } finally {
+            slots.release();
         }
     }
     void run(Job job) {
@@ -84,12 +102,13 @@ public class InterviewJobRunner {
     }
     private void answer(Job job, Session s, InterviewAi ai) {
         var question = store.questions(s.id()).stream().filter(q -> q.id().equals(job.questionId())).findFirst().orElseThrow();
-        progress(job, "正在对照评分要点评估回答并校验引用");
-        var evaluation = guard.validate(question.rubric(), question.answer(), ai.evaluate(question.context(), question.answer(), s.project()), ai.mode());
+        var evaluation = question.evaluation() != null ? question.evaluation() : evaluate(job, s, question, ai);
         boolean needsFollowUp = s.followUps() && question.kind().equals("MAIN") && evaluation.score() < 80 && question.answer().length() >= 20;
         String followUpText = null;
         List<Rubric> followUpRubric = List.of();
         if (needsFollowUp) {
+            // 追问是第二次外部调用。先持久化已校验的评分，重试时只补追问。
+            if (question.evaluation() == null && !saveScoreBeforeFollowUp(job, evaluation)) return;
             progress(job, "正在根据回答中的薄弱点组织追问");
             var missed = question.rubric().stream().filter(r -> evaluation.criteria().stream().anyMatch(c -> c.rubricId().equals(r.id()) && c.score() < r.weight())).toList();
             var normalized = new ArrayList<Rubric>();
@@ -98,7 +117,7 @@ public class InterviewJobRunner {
                 normalized.add(new Rubric(r.id(), r.point(), 100 / missed.size() + (i < 100 % missed.size() ? 1 : 0), r.keywords()));
             }
             followUpRubric = List.copyOf(normalized);
-            var context = new QuestionContext(question.id(), question.text(), question.tag(), followUpRubric);
+            var context = new QuestionContext(question.id(), question.text(), question.tag(), followUpRubric, question.sourcePath());
             var buffer = new StringBuilder();
             Consumer<String> tokens = token -> {
                 synchronized (buffer) {
@@ -116,12 +135,32 @@ public class InterviewJobRunner {
         String finalText = followUpText;
         var finalRubric = followUpRubric;
         complete(job, ignored -> {
-            store.jdbc().update("UPDATE interview_question SET evaluation_json=? WHERE id=?", store.json().write(evaluation), question.id());
+            if (!needsFollowUp) saveScore(job, evaluation);
             if (finalText != null) store.insertQuestion(UUID.randomUUID().toString(), s, question.bankId(), question.ordinal() + 1, question.mainNumber(), "FOLLOW_UP", question.id(), question.tag(), question.difficulty(), finalText, finalRubric, question.sourcePath());
             if (store.questions(s.id()).stream().noneMatch(q -> q.answer() == null)) service.enqueue(s.id(), "REPORT", null, Status.REPORT_PENDING);
             else activate(s.id());
         });
     }
+    private Evaluation evaluate(Job job, Session session, Question question, InterviewAi ai) {
+        progress(job, "正在对照评分要点评估回答并校验引用");
+        var draft = ai.evaluate(question.context(), question.answer(), session.project());
+        return guard.validate(question.rubric(), question.answer(), draft, ai.mode());
+    }
+
+    private boolean saveScoreBeforeFollowUp(Job job, Evaluation evaluation) {
+        return Boolean.TRUE.equals(tx.execute(status -> {
+            var session = store.lock(job.sessionId());
+            if (!current(job, session)) return false;
+            saveScore(job, evaluation);
+            return true;
+        }));
+    }
+
+    private void saveScore(Job job, Evaluation evaluation) {
+        store.jdbc().update("UPDATE interview_question SET evaluation_json=? WHERE id=?",
+                store.json().write(evaluation), job.questionId());
+    }
+
     private void report(Job job, Session s, InterviewAi ai) {
         progress(job, "正在汇总逐题证据并生成学习计划");
         Report report = reports.build(s, store.questions(s.id()), ai);
@@ -158,21 +197,23 @@ public class InterviewJobRunner {
         tx.executeWithoutResult(ignored -> {
             var s = store.lock(job.sessionId());
             if (!current(job, s)) return;
-            String message = "处理失败。请检查模型接口、密钥、额度、网络及结构化输出兼容性后重试；已提交的回答已保存。每个任务最多处理三次。";
+            boolean scored = "ANSWER".equals(job.kind()) && store.questions(s.id()).stream()
+                    .anyMatch(q -> q.id().equals(job.questionId()) && q.evaluation() != null);
+            String message = scored
+                    ? "本题评分已保存，追问生成失败。重试时只会重新生成追问。"
+                    : "处理失败。请检查模型接口、密钥、额度、网络及结构化输出兼容性后重试；已提交的回答已保存。每个任务最多处理三次。";
             store.jdbc().update("UPDATE interview_job SET status='FAILED',lease_until=NULL WHERE id=?", job.id());
             store.jdbc().update("UPDATE interview_session SET status=?,error_message=?,updated_at=? WHERE id=?", InterviewService.failedStatus(job.kind()).name(), message, store.now(), s.id());
             store.event(s.id(), "state", Map.of("status", InterviewService.failedStatus(job.kind()), "message", message));
         });
     }
     private void recoverExpired() {
-        var ids = store.jdbc().queryForList("SELECT id FROM interview_job WHERE status='RUNNING' AND lease_until<? LIMIT 20", String.class, store.now());
-        for (String id : ids) {
-            var old = store.job(id);
+        for (var old : store.expiredJobs()) {
             if (old.attempts() >= 3) { fail(old); continue; }
             tx.executeWithoutResult(ignored -> {
                 var s = store.lock(old.sessionId());
                 if (!current(old, s)) return;
-                int changed = store.jdbc().update("UPDATE interview_job SET status='PENDING',run_token=NULL,lease_until=NULL WHERE id=? AND run_token=? AND lease_until<?", id, old.runToken(), store.now());
+                int changed = store.jdbc().update("UPDATE interview_job SET status='PENDING',run_token=NULL,lease_until=NULL WHERE id=? AND run_token=? AND lease_until<?", old.id(), old.runToken(), store.now());
                 if (changed > 0) store.event(s.id(), "progress", Map.of("message", "检测到中断任务，正在恢复处理"));
             });
         }

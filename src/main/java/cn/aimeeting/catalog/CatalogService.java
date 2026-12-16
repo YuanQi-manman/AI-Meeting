@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CatalogService implements ApplicationRunner {
+    private static final List<String> DIFFICULTIES = List.of("JUNIOR", "MID", "SENIOR");
     private final JdbcTemplate jdbc;
     private final Json json;
     private volatile List<BankQuestion> cached = List.of();
@@ -87,8 +88,13 @@ public class CatalogService implements ApplicationRunner {
         // 按标签轮转，先选同难度，再补相邻难度；不靠随机抽题掩盖检索过程。
         var ranked = new ArrayList<>(all().stream().filter(q -> tags.contains(q.tag())).toList());
         String lower = resume.toLowerCase(Locale.ROOT);
-        ranked.sort(Comparator.<BankQuestion>comparingInt(q -> (q.difficulty().equals(difficulty) ? 100 : 0)
-                + q.rubric().stream().flatMap(r -> r.keywords().stream()).mapToInt(k -> lower.contains(k.toLowerCase(Locale.ROOT)) ? 1 : 0).sum()).reversed().thenComparing(BankQuestion::id));
+        int level = DIFFICULTIES.indexOf(difficulty);
+        Comparator<BankQuestion> relevance = Comparator.comparingLong(q -> q.rubric().stream()
+                .flatMap(r -> r.keywords().stream())
+                .filter(keyword -> lower.contains(keyword.toLowerCase(Locale.ROOT))).count());
+        ranked.sort(Comparator.<BankQuestion>comparingInt(q -> Math.abs(DIFFICULTIES.indexOf(q.difficulty()) - level))
+                .thenComparing(relevance.reversed())
+                .thenComparing(BankQuestion::id));
         List<BankQuestion> chosen = new ArrayList<>();
         for (int round = 0; chosen.size() < count; round++) {
             boolean added = false;

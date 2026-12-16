@@ -1,0 +1,808 @@
+{
+  "date": "2026-12-16",
+  "postgresql": "16.16",
+  "java": "21.0.8",
+  "platform": "Windows",
+  "logicalCores": 16,
+  "jobWorkers": 4,
+  "jdbcMaxConnections": 10,
+  "aiMode": "demo",
+  "runs": {
+    "before_sse_fix_1000_ms": [
+      {
+        "clients": 1,
+        "interviews": {
+          "attempts": 5,
+          "completed": 2,
+          "errors": 3,
+          "seconds": 10.24,
+          "completed_per_second": 0.2,
+          "timings": {
+            "answer_first_progress_ms": {
+              "samples": 4,
+              "p50_ms": 985.05,
+              "p95_ms": 1028.33,
+              "max_ms": 1028.33
+            },
+            "answer_http_ms": {
+              "samples": 6,
+              "p50_ms": 20.09,
+              "p95_ms": 32.56,
+              "max_ms": 32.56
+            },
+            "answer_ready_sse_ms": {
+              "samples": 4,
+              "p50_ms": 988.15,
+              "p95_ms": 1034.81,
+              "max_ms": 1034.81
+            },
+            "create_http_ms": {
+              "samples": 5,
+              "p50_ms": 14.68,
+              "p95_ms": 28.98,
+              "max_ms": 28.98
+            },
+            "final_answer_and_report_first_progress_ms": {
+              "samples": 2,
+              "p50_ms": 972.5,
+              "p95_ms": 989.88,
+              "max_ms": 989.88
+            },
+            "final_answer_and_report_ready_sse_ms": {
+              "samples": 2,
+              "p50_ms": 1984.96,
+              "p95_ms": 2026.0,
+              "max_ms": 2026.0
+            },
+            "prepare_first_progress_ms": {
+              "samples": 2,
+              "p50_ms": 996.72,
+              "p95_ms": 1009.38,
+              "max_ms": 1009.38
+            },
+            "prepare_ready_sse_ms": {
+              "samples": 2,
+              "p50_ms": 998.36,
+              "p95_ms": 1011.79,
+              "max_ms": 1011.79
+            },
+            "report_http_ms": {
+              "samples": 2,
+              "p50_ms": 4.31,
+              "p95_ms": 5.01,
+              "max_ms": 5.01
+            }
+          },
+          "failure_detail": [
+            "HTTPError: HTTP Error 429: ",
+            "HTTPError: HTTP Error 429: ",
+            "HTTPError: HTTP Error 429: "
+          ]
+        },
+        "history": {
+          "attempts": 50,
+          "completed": 50,
+          "errors": 0,
+          "seconds": 0.591,
+          "completed_per_second": 84.56,
+          "timings": {
+            "history_http_ms": {
+              "samples": 50,
+              "p50_ms": 6.44,
+              "p95_ms": 27.43,
+              "max_ms": 30.08
+            }
+          },
+          "failure_detail": []
+        }
+      },
+      {
+        "clients": 4,
+        "interviews": {
+          "attempts": 20,
+          "completed": 9,
+          "errors": 11,
+          "seconds": 15.711,
+          "completed_per_second": 0.57,
+          "timings": {
+            "answer_first_progress_ms": {
+              "samples": 18,
+              "p50_ms": 1002.76,
+              "p95_ms": 1028.3,
+              "max_ms": 1028.3
+            },
+            "answer_http_ms": {
+              "samples": 27,
+              "p50_ms": 20.12,
+              "p95_ms": 34.13,
+              "max_ms": 35.23
+            },
+            "answer_ready_sse_ms": {
+              "samples": 18,
+              "p50_ms": 1006.61,
+              "p95_ms": 1039.34,
+              "max_ms": 1039.34
+            },
+            "create_http_ms": {
+              "samples": 15,
+              "p50_ms": 20.96,
+              "p95_ms": 85.7,
+              "max_ms": 85.7
+            },
+            "final_answer_and_report_first_progress_ms": {
+              "samples": 9,
+              "p50_ms": 994.56,
+              "p95_ms": 1022.99,
+              "max_ms": 1022.99
+            },
+            "final_answer_and_report_ready_sse_ms": {
+              "samples": 9,
+              "p50_ms": 2016.8,
+              "p95_ms": 2094.33,
+              "max_ms": 2094.33
+            },
+            "prepare_first_progress_ms": {
+              "samples": 9,
+              "p50_ms": 994.0,
+              "p95_ms": 1337.4,
+              "max_ms": 1337.4
+            },
+            "prepare_ready_sse_ms": {
+              "samples": 9,
+              "p50_ms": 1006.14,
+              "p95_ms": 1342.36,
+              "max_ms": 1342.36
+            },
+            "report_http_ms": {
+              "samples": 9,
+              "p50_ms": 22.31,
+              "p95_ms": 28.82,
+              "max_ms": 28.82
+            }
+          },
+          "failure_detail": [
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 429: ",
+            "HTTPError: HTTP Error 429: ",
+            "HTTPError: HTTP Error 429: ",
+            "HTTPError: HTTP Error 429: ",
+            "HTTPError: HTTP Error 429: ",
+            "HTTPError: HTTP Error 429: "
+          ]
+        },
+        "history": {
+          "attempts": 200,
+          "completed": 200,
+          "errors": 0,
+          "seconds": 0.358,
+          "completed_per_second": 559.06,
+          "timings": {
+            "history_http_ms": {
+              "samples": 200,
+              "p50_ms": 4.91,
+              "p95_ms": 15.87,
+              "max_ms": 25.67
+            }
+          },
+          "failure_detail": []
+        }
+      },
+      {
+        "clients": 12,
+        "interviews": {
+          "attempts": 60,
+          "completed": 34,
+          "errors": 26,
+          "seconds": 47.494,
+          "completed_per_second": 0.72,
+          "timings": {
+            "answer_first_progress_ms": {
+              "samples": 68,
+              "p50_ms": 2025.13,
+              "p95_ms": 2067.99,
+              "max_ms": 3040.97
+            },
+            "answer_http_ms": {
+              "samples": 102,
+              "p50_ms": 8.64,
+              "p95_ms": 28.56,
+              "max_ms": 44.55
+            },
+            "answer_ready_sse_ms": {
+              "samples": 68,
+              "p50_ms": 2028.92,
+              "p95_ms": 2072.31,
+              "max_ms": 3046.04
+            },
+            "create_http_ms": {
+              "samples": 43,
+              "p50_ms": 17.36,
+              "p95_ms": 73.9,
+              "max_ms": 78.86
+            },
+            "final_answer_and_report_first_progress_ms": {
+              "samples": 34,
+              "p50_ms": 2015.21,
+              "p95_ms": 2034.09,
+              "max_ms": 2054.24
+            },
+            "final_answer_and_report_ready_sse_ms": {
+              "samples": 34,
+              "p50_ms": 4050.72,
+              "p95_ms": 4093.65,
+              "max_ms": 4094.02
+            },
+            "prepare_first_progress_ms": {
+              "samples": 34,
+              "p50_ms": 2027.77,
+              "p95_ms": 3625.52,
+              "max_ms": 3626.4
+            },
+            "prepare_ready_sse_ms": {
+              "samples": 34,
+              "p50_ms": 2030.07,
+              "p95_ms": 3628.35,
+              "max_ms": 3628.56
+            },
+            "report_http_ms": {
+              "samples": 34,
+              "p50_ms": 5.13,
+              "p95_ms": 28.56,
+              "max_ms": 28.58
+            }
+          },
+          "failure_detail": [
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 429: ",
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 429: ",
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 429: ",
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 409: ",
+            "HTTPError: HTTP Error 429: ",
+            "HTTPError: HTTP Error 429: ",
+            "HTTPError: HTTP Error 429: ",
+            "HTTPError: HTTP Error 429: ",
+            "HTTPError: HTTP Error 429: ",
+            "HTTPError: HTTP Error 429: "
+          ]
+        },
+        "history": {
+          "attempts": 600,
+          "completed": 600,
+          "errors": 0,
+          "seconds": 0.402,
+          "completed_per_second": 1493.1,
+          "timings": {
+            "history_http_ms": {
+              "samples": 600,
+              "p50_ms": 7.6,
+              "p95_ms": 11.24,
+              "max_ms": 22.97
+            }
+          },
+          "failure_detail": []
+        }
+      }
+    ],
+    "after_sse_fix_1000_ms": [
+      {
+        "clients": 1,
+        "interviews": {
+          "attempts": 5,
+          "completed": 5,
+          "errors": 0,
+          "seconds": 25.406,
+          "completed_per_second": 0.2,
+          "timings": {
+            "answer_first_progress_ms": {
+              "samples": 10,
+              "p50_ms": 988.06,
+              "p95_ms": 1018.96,
+              "max_ms": 1018.96
+            },
+            "answer_http_ms": {
+              "samples": 15,
+              "p50_ms": 23.14,
+              "p95_ms": 37.3,
+              "max_ms": 37.3
+            },
+            "answer_ready_sse_ms": {
+              "samples": 10,
+              "p50_ms": 991.21,
+              "p95_ms": 1022.04,
+              "max_ms": 1022.04
+            },
+            "create_http_ms": {
+              "samples": 5,
+              "p50_ms": 14.97,
+              "p95_ms": 20.4,
+              "max_ms": 20.4
+            },
+            "final_answer_and_report_first_progress_ms": {
+              "samples": 5,
+              "p50_ms": 996.49,
+              "p95_ms": 996.8,
+              "max_ms": 996.8
+            },
+            "final_answer_and_report_ready_sse_ms": {
+              "samples": 5,
+              "p50_ms": 2014.72,
+              "p95_ms": 2015.14,
+              "max_ms": 2015.14
+            },
+            "prepare_first_progress_ms": {
+              "samples": 5,
+              "p50_ms": 994.14,
+              "p95_ms": 1040.58,
+              "max_ms": 1040.58
+            },
+            "prepare_ready_sse_ms": {
+              "samples": 5,
+              "p50_ms": 996.42,
+              "p95_ms": 1044.4,
+              "max_ms": 1044.4
+            },
+            "report_http_ms": {
+              "samples": 5,
+              "p50_ms": 24.46,
+              "p95_ms": 28.05,
+              "max_ms": 28.05
+            }
+          },
+          "failure_detail": []
+        },
+        "history": {
+          "attempts": 50,
+          "completed": 50,
+          "errors": 0,
+          "seconds": 1.003,
+          "completed_per_second": 49.86,
+          "timings": {
+            "history_http_ms": {
+              "samples": 50,
+              "p50_ms": 18.23,
+              "p95_ms": 32.56,
+              "max_ms": 34.12
+            }
+          },
+          "failure_detail": []
+        }
+      },
+      {
+        "clients": 4,
+        "interviews": {
+          "attempts": 20,
+          "completed": 20,
+          "errors": 0,
+          "seconds": 25.46,
+          "completed_per_second": 0.79,
+          "timings": {
+            "answer_first_progress_ms": {
+              "samples": 40,
+              "p50_ms": 1005.42,
+              "p95_ms": 1022.97,
+              "max_ms": 1023.16
+            },
+            "answer_http_ms": {
+              "samples": 60,
+              "p50_ms": 9.36,
+              "p95_ms": 26.12,
+              "max_ms": 32.45
+            },
+            "answer_ready_sse_ms": {
+              "samples": 40,
+              "p50_ms": 1008.23,
+              "p95_ms": 1026.07,
+              "max_ms": 1026.94
+            },
+            "create_http_ms": {
+              "samples": 20,
+              "p50_ms": 13.87,
+              "p95_ms": 65.53,
+              "max_ms": 65.6
+            },
+            "final_answer_and_report_first_progress_ms": {
+              "samples": 20,
+              "p50_ms": 1001.65,
+              "p95_ms": 1021.8,
+              "max_ms": 1023.18
+            },
+            "final_answer_and_report_ready_sse_ms": {
+              "samples": 20,
+              "p50_ms": 2026.82,
+              "p95_ms": 2052.97,
+              "max_ms": 2055.74
+            },
+            "prepare_first_progress_ms": {
+              "samples": 20,
+              "p50_ms": 1003.79,
+              "p95_ms": 1020.1,
+              "max_ms": 1023.37
+            },
+            "prepare_ready_sse_ms": {
+              "samples": 20,
+              "p50_ms": 1005.3,
+              "p95_ms": 1052.98,
+              "max_ms": 1053.88
+            },
+            "report_http_ms": {
+              "samples": 20,
+              "p50_ms": 5.34,
+              "p95_ms": 10.39,
+              "max_ms": 16.62
+            }
+          },
+          "failure_detail": []
+        },
+        "history": {
+          "attempts": 200,
+          "completed": 200,
+          "errors": 0,
+          "seconds": 0.427,
+          "completed_per_second": 468.31,
+          "timings": {
+            "history_http_ms": {
+              "samples": 200,
+              "p50_ms": 5.02,
+              "p95_ms": 23.66,
+              "max_ms": 28.67
+            }
+          },
+          "failure_detail": []
+        }
+      },
+      {
+        "clients": 12,
+        "interviews": {
+          "attempts": 60,
+          "completed": 60,
+          "errors": 0,
+          "seconds": 76.19,
+          "completed_per_second": 0.79,
+          "timings": {
+            "answer_first_progress_ms": {
+              "samples": 120,
+              "p50_ms": 3053.41,
+              "p95_ms": 3083.46,
+              "max_ms": 3087.85
+            },
+            "answer_http_ms": {
+              "samples": 180,
+              "p50_ms": 8.96,
+              "p95_ms": 26.64,
+              "max_ms": 52.58
+            },
+            "answer_ready_sse_ms": {
+              "samples": 120,
+              "p50_ms": 3056.0,
+              "p95_ms": 3085.16,
+              "max_ms": 3089.64
+            },
+            "create_http_ms": {
+              "samples": 60,
+              "p50_ms": 12.78,
+              "p95_ms": 37.96,
+              "max_ms": 70.99
+            },
+            "final_answer_and_report_first_progress_ms": {
+              "samples": 60,
+              "p50_ms": 3058.21,
+              "p95_ms": 3084.24,
+              "max_ms": 3085.97
+            },
+            "final_answer_and_report_ready_sse_ms": {
+              "samples": 60,
+              "p50_ms": 6136.16,
+              "p95_ms": 6154.67,
+              "max_ms": 6156.24
+            },
+            "prepare_first_progress_ms": {
+              "samples": 60,
+              "p50_ms": 3041.45,
+              "p95_ms": 3081.7,
+              "max_ms": 3094.48
+            },
+            "prepare_ready_sse_ms": {
+              "samples": 60,
+              "p50_ms": 3043.41,
+              "p95_ms": 3083.85,
+              "max_ms": 3104.97
+            },
+            "report_http_ms": {
+              "samples": 60,
+              "p50_ms": 4.79,
+              "p95_ms": 22.0,
+              "max_ms": 36.22
+            }
+          },
+          "failure_detail": []
+        },
+        "history": {
+          "attempts": 600,
+          "completed": 600,
+          "errors": 0,
+          "seconds": 0.39,
+          "completed_per_second": 1537.59,
+          "timings": {
+            "history_http_ms": {
+              "samples": 600,
+              "p50_ms": 7.29,
+              "p95_ms": 11.18,
+              "max_ms": 28.75
+            }
+          },
+          "failure_detail": []
+        }
+      }
+    ],
+    "after_sse_fix_250_ms": [
+      {
+        "clients": 1,
+        "interviews": {
+          "attempts": 5,
+          "completed": 5,
+          "errors": 0,
+          "seconds": 6.73,
+          "completed_per_second": 0.74,
+          "timings": {
+            "answer_first_progress_ms": {
+              "samples": 10,
+              "p50_ms": 239.48,
+              "p95_ms": 276.79,
+              "max_ms": 276.79
+            },
+            "answer_http_ms": {
+              "samples": 15,
+              "p50_ms": 21.82,
+              "p95_ms": 40.66,
+              "max_ms": 40.66
+            },
+            "answer_ready_sse_ms": {
+              "samples": 10,
+              "p50_ms": 242.38,
+              "p95_ms": 279.18,
+              "max_ms": 279.18
+            },
+            "create_http_ms": {
+              "samples": 5,
+              "p50_ms": 17.47,
+              "p95_ms": 35.86,
+              "max_ms": 35.86
+            },
+            "final_answer_and_report_first_progress_ms": {
+              "samples": 5,
+              "p50_ms": 235.2,
+              "p95_ms": 237.49,
+              "max_ms": 237.49
+            },
+            "final_answer_and_report_ready_sse_ms": {
+              "samples": 5,
+              "p50_ms": 507.38,
+              "p95_ms": 523.64,
+              "max_ms": 523.64
+            },
+            "prepare_first_progress_ms": {
+              "samples": 5,
+              "p50_ms": 255.1,
+              "p95_ms": 271.16,
+              "max_ms": 271.16
+            },
+            "prepare_ready_sse_ms": {
+              "samples": 5,
+              "p50_ms": 257.79,
+              "p95_ms": 273.83,
+              "max_ms": 273.83
+            },
+            "report_http_ms": {
+              "samples": 5,
+              "p50_ms": 22.84,
+              "p95_ms": 28.41,
+              "max_ms": 28.41
+            }
+          },
+          "failure_detail": []
+        },
+        "history": {
+          "attempts": 50,
+          "completed": 50,
+          "errors": 0,
+          "seconds": 1.06,
+          "completed_per_second": 47.16,
+          "timings": {
+            "history_http_ms": {
+              "samples": 50,
+              "p50_ms": 22.27,
+              "p95_ms": 33.44,
+              "max_ms": 51.45
+            }
+          },
+          "failure_detail": []
+        }
+      },
+      {
+        "clients": 4,
+        "interviews": {
+          "attempts": 20,
+          "completed": 20,
+          "errors": 0,
+          "seconds": 6.724,
+          "completed_per_second": 2.97,
+          "timings": {
+            "answer_first_progress_ms": {
+              "samples": 40,
+              "p50_ms": 254.43,
+              "p95_ms": 296.99,
+              "max_ms": 300.15
+            },
+            "answer_http_ms": {
+              "samples": 60,
+              "p50_ms": 9.43,
+              "p95_ms": 31.06,
+              "max_ms": 36.84
+            },
+            "answer_ready_sse_ms": {
+              "samples": 40,
+              "p50_ms": 257.93,
+              "p95_ms": 332.0,
+              "max_ms": 336.28
+            },
+            "create_http_ms": {
+              "samples": 20,
+              "p50_ms": 11.7,
+              "p95_ms": 65.29,
+              "max_ms": 70.6
+            },
+            "final_answer_and_report_first_progress_ms": {
+              "samples": 20,
+              "p50_ms": 255.0,
+              "p95_ms": 259.9,
+              "max_ms": 268.96
+            },
+            "final_answer_and_report_ready_sse_ms": {
+              "samples": 20,
+              "p50_ms": 524.87,
+              "p95_ms": 539.26,
+              "max_ms": 540.2
+            },
+            "prepare_first_progress_ms": {
+              "samples": 20,
+              "p50_ms": 271.7,
+              "p95_ms": 276.94,
+              "max_ms": 277.41
+            },
+            "prepare_ready_sse_ms": {
+              "samples": 20,
+              "p50_ms": 274.58,
+              "p95_ms": 285.86,
+              "max_ms": 312.52
+            },
+            "report_http_ms": {
+              "samples": 20,
+              "p50_ms": 5.31,
+              "p95_ms": 28.54,
+              "max_ms": 28.54
+            }
+          },
+          "failure_detail": []
+        },
+        "history": {
+          "attempts": 200,
+          "completed": 200,
+          "errors": 0,
+          "seconds": 0.356,
+          "completed_per_second": 561.04,
+          "timings": {
+            "history_http_ms": {
+              "samples": 200,
+              "p50_ms": 4.86,
+              "p95_ms": 20.19,
+              "max_ms": 30.7
+            }
+          },
+          "failure_detail": []
+        }
+      },
+      {
+        "clients": 12,
+        "interviews": {
+          "attempts": 60,
+          "completed": 60,
+          "errors": 0,
+          "seconds": 19.948,
+          "completed_per_second": 3.01,
+          "timings": {
+            "answer_first_progress_ms": {
+              "samples": 120,
+              "p50_ms": 790.83,
+              "p95_ms": 807.87,
+              "max_ms": 813.32
+            },
+            "answer_http_ms": {
+              "samples": 180,
+              "p50_ms": 7.44,
+              "p95_ms": 25.9,
+              "max_ms": 29.26
+            },
+            "answer_ready_sse_ms": {
+              "samples": 120,
+              "p50_ms": 792.74,
+              "p95_ms": 809.8,
+              "max_ms": 814.68
+            },
+            "create_http_ms": {
+              "samples": 60,
+              "p50_ms": 10.91,
+              "p95_ms": 35.86,
+              "max_ms": 62.04
+            },
+            "final_answer_and_report_first_progress_ms": {
+              "samples": 60,
+              "p50_ms": 789.06,
+              "p95_ms": 821.8,
+              "max_ms": 825.9
+            },
+            "final_answer_and_report_ready_sse_ms": {
+              "samples": 60,
+              "p50_ms": 1603.59,
+              "p95_ms": 1631.27,
+              "max_ms": 1634.69
+            },
+            "prepare_first_progress_ms": {
+              "samples": 60,
+              "p50_ms": 786.73,
+              "p95_ms": 807.28,
+              "max_ms": 810.43
+            },
+            "prepare_ready_sse_ms": {
+              "samples": 60,
+              "p50_ms": 788.77,
+              "p95_ms": 809.07,
+              "max_ms": 813.25
+            },
+            "report_http_ms": {
+              "samples": 60,
+              "p50_ms": 4.11,
+              "p95_ms": 27.15,
+              "max_ms": 28.11
+            }
+          },
+          "failure_detail": []
+        },
+        "history": {
+          "attempts": 600,
+          "completed": 600,
+          "errors": 0,
+          "seconds": 0.412,
+          "completed_per_second": 1456.45,
+          "timings": {
+            "history_http_ms": {
+              "samples": 600,
+              "p50_ms": 7.4,
+              "p95_ms": 10.98,
+              "max_ms": 27.33
+            }
+          },
+          "failure_detail": []
+        }
+      }
+    ]
+  }
+}

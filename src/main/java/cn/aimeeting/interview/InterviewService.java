@@ -10,6 +10,9 @@ import cn.aimeeting.common.Json;
 import cn.aimeeting.project.ProjectModels.ProjectContext;
 import cn.aimeeting.project.ProjectService;
 import jakarta.validation.constraints.*;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.*;
@@ -21,7 +24,12 @@ public class InterviewService {
     public record Create(@Size(max=80) String title, @Size(max=9) List<@NotBlank String> tags,
                          @NotBlank @Pattern(regexp="JUNIOR|MID|SENIOR") String difficulty,
                          @Min(3) @Max(8) int questionCount, boolean followUps,
-                         @Size(max=12000) String resume, boolean consentToAi, @Size(max=36) String projectId) {
+                         @Size(max=12000) String resume, boolean consentToAi, @Size(max=36) String projectId,
+                         UUID requestId) {
+        public Create(String title, List<String> tags, String difficulty, int questionCount, boolean followUps,
+                      String resume, boolean consentToAi, String projectId) {
+            this(title, tags, difficulty, questionCount, followUps, resume, consentToAi, projectId, null);
+        }
         public Create(String title, List<String> tags, String difficulty, int questionCount, boolean followUps, String resume, boolean consentToAi) {
             this(title, tags, difficulty, questionCount, followUps, resume, consentToAi, null);
         }
@@ -41,15 +49,27 @@ public class InterviewService {
         this.store = store; this.catalog = catalog; this.tx = tx; this.properties = properties; this.clock = clock; this.ai = ai; this.projects = projects; this.json = json;
     }
     public Detail create(String userId, Create input) {
-        String resume = input.resume == null ? "" : input.resume.strip();
-        ProjectContext project = input.projectId == null || input.projectId.isBlank() ? null : projects.ownedContext(userId, input.projectId.strip());
-        var tags = catalog.resolveTags(input.tags, resume);
-        var seeds = catalog.retrieve(tags, input.difficulty, input.questionCount, resume);
-        if ("live".equals(ai.mode()) && !input.consentToAi) throw ApiException.badRequest("使用真实模型前，请确认简历与回答将发送至已配置的模型服务");
-        String id = UUID.randomUUID().toString();
-        tx.executeWithoutResult(status -> {
-            // 用户行锁同时保护每日配额和进行中会话上限，避免两个创建请求穿透。
+        String requestId = input.requestId == null ? null : input.requestId.toString();
+        String fingerprint = requestId == null ? null : creationHash(input);
+        String sessionId = tx.execute(status -> {
             store.jdbc().queryForObject("SELECT id FROM app_user WHERE id=? FOR UPDATE", String.class, userId);
+            // 先处理重放。首次创建可能已用完额度，绑定项目也可能已被删除。
+            if (requestId != null) {
+                var previous = store.jdbc().query(
+                        "SELECT id,creation_hash FROM interview_session WHERE user_id=? AND creation_request_id=?",
+                        (rs, row) -> {
+                            if (!fingerprint.equals(rs.getString("creation_hash"))) {
+                                throw ApiException.conflict("创建请求编号已用于其他面试参数");
+                            }
+                            return rs.getString("id");
+                        }, userId, requestId);
+                if (!previous.isEmpty()) return previous.getFirst();
+            }
+            if ("live".equals(ai.mode()) && !input.consentToAi) throw ApiException.badRequest("请确认将简历、回答及所选项目片段发送至模型服务");
+            String resume = input.resume == null ? "" : input.resume.strip();
+            ProjectContext project = input.projectId == null || input.projectId.isBlank() ? null : projects.ownedContext(userId, input.projectId.strip());
+            var tags = catalog.resolveTags(input.tags, resume);
+            var seeds = catalog.retrieve(tags, input.difficulty, input.questionCount, resume);
             int active = store.jdbc().queryForObject("SELECT COUNT(*) FROM interview_session WHERE user_id=? AND status NOT IN ('COMPLETED','CANCELLED')", Integer.class, userId);
             if (active >= properties.maxActiveSessions()) throw ApiException.conflict("进行中的面试已达上限，请先完成或取消已有面试");
             LocalDate date = LocalDate.now(clock);
@@ -59,17 +79,33 @@ public class InterviewService {
             if (usage.isEmpty()) store.jdbc().update("INSERT INTO daily_usage(user_id,usage_date,used) VALUES (?,?,1)", userId, date);
             else store.jdbc().update("UPDATE daily_usage SET used=used+1 WHERE user_id=? AND usage_date=?", userId, date);
             String title = input.title == null || input.title.isBlank() ? "Java 技术模拟面试" : input.title.strip();
-            store.jdbc().update("INSERT INTO interview_session(id,user_id,title,tags_json,difficulty,resume_text,question_count,follow_ups,status,ai_mode,project_id,project_name_snapshot,project_context_json,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            String id = UUID.randomUUID().toString();
+            store.jdbc().update("""
+                    INSERT INTO interview_session(id,user_id,title,tags_json,difficulty,resume_text,question_count,
+                        follow_ups,status,ai_mode,project_id,project_name_snapshot,project_context_json,created_at,
+                        updated_at,creation_request_id,creation_hash) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    """,
                     id, userId, title, store.json().write(tags), input.difficulty, resume, input.questionCount, input.followUps, "PREPARING", ai.mode(),
-                    project == null ? null : input.projectId.strip(), project == null ? null : project.name(), project == null ? null : json.write(project), store.now(), store.now());
+                    project == null ? null : input.projectId.strip(), project == null ? null : project.name(),
+                    project == null ? null : json.write(project), store.now(), store.now(), requestId, fingerprint);
             Session session = store.get(id);
             for (int i = 0; i < seeds.size(); i++) {
                 var q = seeds.get(i);
                 store.insertQuestion(UUID.randomUUID().toString(), session, q.id(), (i + 1) * 10, i + 1, "MAIN", null, q.tag(), q.difficulty(), q.text(), q.rubric());
             }
             enqueue(id, "PREPARE", null, Status.PREPARING);
+            return id;
         });
-        return detail(userId, id);
+        return detail(userId, sessionId);
+    }
+
+    private String creationHash(Create input) {
+        try {
+            byte[] serialized = json.write(input).getBytes(StandardCharsets.UTF_8);
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(serialized));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 unavailable", e);
+        }
     }
     public Quota quota(String userId) {
         LocalDate date = LocalDate.now(clock);

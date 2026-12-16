@@ -44,11 +44,12 @@ stateDiagram-v2
 
 ## 并发与幂等
 
-- 创建时锁 app_user 行，在一个短事务中校验配额与活跃会话数，成功后扣额度、建会话、复制题目、建准备任务。
+- 创建时锁 app_user 行，先按用户和创建请求编号查重，再检查配额与活跃会话数。新请求在同一事务内扣额度、建会话、复制题目、建准备任务。数据库对用户与创建编号设置联合唯一索引，服务端比较请求参数的 SHA-256 摘要，拒绝同一编号对应不同参数。
 - 作答、结束、取消、重试和任务提交结果时锁 interview_session 行，串行推进同一会话。
 - 每个回答带 requestId。同一题、同一 requestId、相同正文允许幂等重放；不同请求不能重复推进当前题。
 - 工作线程使用条件 UPDATE 领取 PENDING 任务，生成 run_token 并设置四分钟租约。
 - 完成写入前同时验证 current_job_id、RUNNING 状态与 run_token，旧工作线程不能覆盖新任务或取消结果。
+- 需要追问的主问题先在上述校验保护下提交 evaluation_json，再在事务外生成追问。追问失败或任务中断后，下一次执行读取已有评分，只重做追问。生成的追问与会话状态一起提交。
 - 租约到期后恢复 PENDING；每个任务最多三次实际领取。普通模型错误立即标记失败，用户明确重试以控制成本。
 - 默认四个工作线程，以 Semaphore 限制领取数，不在内存中累积无界工作队列。
 
@@ -56,9 +57,9 @@ stateDiagram-v2
 
 ## SSE 与性能优化
 
-SseEmitter 返回 text/event-stream，支持 connected、state、progress、token 四类事件；后面三类事件先写入数据库，并通过 `InterviewEventBus` 在数据库事务提交（`afterCommit`）后即时唤醒等待中的虚拟线程读协程，实现毫秒级推送并避免 400ms 高频轮询数据库（保留 5 秒兜底扫描与 15 秒心跳）。
+SseEmitter 返回 text/event-stream，支持 connected、state、progress、token 四类事件。后面三类事件先写入数据库，`InterviewEventBus` 在事务提交后唤醒本实例等待事件的虚拟线程。服务端保留 5 秒兜底扫描与 15 秒心跳。端到端推送延迟需要通过压测确认。
 
-连接时从 after 和 Last-Event-ID 中取较大值，仅发送之后的事件。一次连接约 110 秒后主动结束，由 EventSource 重连。每个用户最多三条连接、全局最多 100 条。
+连接时从 after 和 Last-Event-ID 中取较大值，仅发送之后的事件。完成或取消后，服务端回放剩余事件并关闭连接，浏览器收到终态后关闭 EventSource。进行中的会话每条连接约 110 秒后由 EventSource 重连。每个用户最多三条连接、全局最多 100 条。
 
 性能优化要点：
 - **题库内存缓存**：`CatalogService` 启动批量导入后缓存只读不可变快照，题库搜索、统计与检索均在内存中完成。
@@ -74,7 +75,7 @@ Nginx 代理该接口时应关闭 proxy_buffering，延长 proxy_read_timeout，
 
 InterviewAi 定义 prepare、evaluate、followUp、summarize。DemoInterviewAi 是清楚标注的规则实现；LangChainInterviewAi 使用真实 HTTP 模型。业务状态机不依赖具体模型 SDK。
 
-EvaluationGuard 是评分边界：严格识别 rubricId、拒绝未知/重复项、限制分数，并核对 evidence 是否为回答中的原文片段。ReportService 自行聚合分数，只让模型生成文字总结和学习计划。
+`DemoScoring` 用句内线索给出演示分数。真实模型逐项返回 FULL、PARTIAL 或 NONE，正分项同时返回原句编号。`RubricAssessment` 将档位换算成题目权重对应的分数，并取出本回答中的整句。`EvaluationGuard` 校验 rubricId、拒绝未知和重复项、限制分数，并通过 `AnswerEvidence` 核对原文、纯术语列表、部分评分指令和被截断的否定词。发生校正时会给出复核提示并丢弃可能矛盾的原始总评。ReportService 自行聚合分数，只让模型生成文字总结和学习计划。详见[评分评测](SCORING.md)。
 
 此设计没有声称程序能够理解引用语义：引用可能真实存在，但模型仍可能错误解读，因此报告必须保留用户回答与评分要点供复核。
 
@@ -88,7 +89,7 @@ EvaluationGuard 是评分边界：严格识别 rubricId、拒绝未知/重复项
 
 ## 为什么先不引入更多组件
 
-题库只有 36 道，用标签和关键词足以得到可解释的候选集合；JDBC 可以清楚展现锁和事务边界；持久化任务表可先理解异步可靠性。熟悉这些流程之后，再按真实规模引入向量检索、Redis Session、消息队列和独立前端工程。
+种子题库共 90 道题，覆盖 9 个方向。创建时按技能标签轮流取题，每个标签内依次按难度差升序、简历关键词命中数降序和题目 ID 排序。JDBC 直接表达行锁与事务边界，持久化任务表支持故障恢复。
 
 ## 项目上下文
 

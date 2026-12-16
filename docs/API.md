@@ -62,6 +62,7 @@ POST /api/interviews
 
 ```json
 {
+  "requestId": "8d0f9d1f-50d8-448a-8ea8-eae0d3a401b1",
   "title": "Java 后端第一轮练习",
   "tags": ["java", "spring"],
   "difficulty": "MID",
@@ -74,7 +75,7 @@ POST /api/interviews
 
 返回 202、Location 头以及会话详情。题数为 3–8；title 可省略；resume 最多 12000 字符，tags（最多 9 项）与可识别的简历技能至少满足一项。真实模式必须 consentToAi=true。
 
-同一用户的并发创建受行锁保护；成功创建后扣一次每日额度。此创建接口本身没有业务幂等键，请勿在网络结果不确定时自动重发创建，应先检查历史记录。
+首次创建时由客户端生成可选的 `requestId`（UUID）。同一用户用相同编号和参数重试会收到原会话的最新详情及相同的 Location，即使额度已用尽或原项目已删除，也不会重复扣额或创建任务。同一编号换参数返回 409。主动开始另一场面试时请生成新编号。兼容旧客户端，省略编号时每次请求独立创建。
 
 ```text
 GET /api/interviews?page=0&size=20&status=COMPLETED&q=并发
@@ -123,6 +124,8 @@ POST /api/interviews/{id}/answers
 | GET  | /interviews/{id}/report | 已完成报告；尚未就绪时 409                           |
 
 这些 POST 不需要正文，但仍需 CSRF。完成所有题目后会自动创建报告任务，无需单独调用 finish。
+
+需要追问时，服务端先保存通过校验的评分。若追问生成失败，会话进入 `ANSWER_FAILED`，本题仍有 `evaluation`。调用 `retry` 后会复用已有评分继续生成追问。任务领取次数上限为 3 次，包含首次。
 
 报告包含 overallScore、summary、strengths、improvements、dimensions、studyPlan、questions、scoringRule、source、generatedAt。
 

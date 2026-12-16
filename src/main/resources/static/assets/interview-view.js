@@ -175,7 +175,7 @@ export async function reportPage(id, version) {
         <button class="button secondary small" data-action="print-report">${icon('printer')} 打印 / PDF</button>
       </div>`,
     ) +
-    `<div class="notice ${r.source === 'demo' ? '' : 'info'}">${r.source === 'demo' ? '规则演示报告：只按关键词覆盖评分，不能判断否定、逻辑正确性和理解深度，请勿用于招聘或能力判断。' : 'AI 反馈供学习参考。程序已严格核验每项引文逐字来自你的回答，仍请结合原回答人工复核。'}</div>
+    `<div class="notice ${r.source === 'demo' ? '' : 'info'}">${r.source === 'demo' ? '演示分数来自术语和文本规则，不能可靠判断语义和理解深度，请勿用于招聘或能力判断。' : 'AI 反馈供学习参考。程序已核验得分引文是否出自你的回答，仍请结合原回答人工复核。'}</div>
     <section class="report-hero">
       <div class="score-ring">
         <svg viewBox="0 0 140 140" aria-hidden="true">

@@ -1,6 +1,7 @@
 package cn.aimeeting.interview;
 
 import cn.aimeeting.common.ApiException;
+import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.annotation.PreDestroy;
 import java.util.Map;
 import java.util.concurrent.*;
@@ -20,7 +21,7 @@ public class InterviewEvents {
         this.store = store; this.eventBus = eventBus;
     }
     public SseEmitter subscribe(String userId, String id, long after) {
-        store.owned(id, userId, false);
+        var initialStatus = store.owned(id, userId, false).status();
         if (after < 0) throw ApiException.badRequest("事件编号不能为负数");
         synchronized (perUser) {
             if (perUser.getOrDefault(userId, 0) >= 3 || !total.tryAcquire())
@@ -40,6 +41,7 @@ public class InterviewEvents {
             long cursor = after;
             long start = System.nanoTime();
             long lastHeartbeat = start;
+            boolean finished = terminal(initialStatus.name());
             try (var subscription = eventBus.subscribe(id)) {
                 emitter.send(SseEmitter.event().name("connected").data(Map.of("connected", true), MediaType.APPLICATION_JSON));
                 while (!released.get() && System.nanoTime() - start < 110_000_000_000L) {
@@ -47,8 +49,14 @@ public class InterviewEvents {
                     for (var event : batch) {
                         emitter.send(SseEmitter.event().id(Long.toString(event.id())).name(event.type()).data(event.data(), MediaType.APPLICATION_JSON));
                         cursor = event.id();
+                        if ("state".equals(event.type()) && terminal(
+                                store.json().read(event.data(), JsonNode.class).path("status").asText())) {
+                            finished = true;
+                        }
                     }
                     if (!batch.isEmpty()) continue;
+                    // 回放完终态前的事件后主动结束，避免已结束的面试占用连接配额。
+                    if (finished) break;
                     long now = System.nanoTime();
                     if (now - lastHeartbeat > 15_000_000_000L) {
                         emitter.send(SseEmitter.event().comment("heartbeat"));
@@ -63,5 +71,6 @@ public class InterviewEvents {
         });
         return emitter;
     }
+    private boolean terminal(String status) { return "COMPLETED".equals(status) || "CANCELLED".equals(status); }
     @PreDestroy void close() { readers.shutdownNow(); }
 }
