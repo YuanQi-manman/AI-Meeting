@@ -183,6 +183,7 @@ scripts/         Windows 启动与浏览器验收
 - 接口与请求示例：docs/API.md
 - 从入门到能讲项目：docs/LEARNING.md
 - 实际验收结果：docs/ACCEPTANCE.md
+- 生产部署（HTTPS / PostgreSQL / 备份回滚）：docs/DEPLOY.md
 
 ## 当前边界
 

@@ -1,0 +1,105 @@
+# AI Meeting 生产编排：应用 + PostgreSQL 16 + Caddy（自动 HTTPS）
+# 使用说明见 docs/DEPLOY.md。密钥统一放在同目录的 .env（由 env.example 复制而来）。
+name: ai-meeting
+
+services:
+  db:
+    image: ${REGISTRY_PREFIX:-}postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-ai_meeting}
+      POSTGRES_USER: ${DB_USERNAME:-ai_meeting}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?请在 deploy/.env 中设置 DB_PASSWORD}
+      TZ: ${APP_ZONE:-Asia/Shanghai}
+      PGTZ: ${APP_ZONE:-Asia/Shanghai}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${DB_USERNAME:-ai_meeting}", "-d", "${DB_NAME:-ai_meeting}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # 刻意不发布端口：数据库只对 app 容器所在的内部网络可见。
+
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.prod
+      args:
+        # 留空走官方源；国内服务器设为 docker.m.daocloud.io/library/
+        REGISTRY_PREFIX: ${REGISTRY_PREFIX:-}
+    image: ai-meeting:${APP_VERSION:-latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-ai_meeting}
+      DB_USERNAME: ${DB_USERNAME:-ai_meeting}
+      DB_PASSWORD: ${DB_PASSWORD:?请在 deploy/.env 中设置 DB_PASSWORD}
+      AI_MODE: ${AI_MODE:-demo}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.openai.com/v1}
+      AI_MODEL: ${AI_MODEL:-gpt-4.1-mini}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_SCORING_SCHEMA: ${AI_SCORING_SCHEMA:-true}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-60}
+      APP_DAILY_QUOTA: ${APP_DAILY_QUOTA:-5}
+      APP_MAX_ACTIVE: ${APP_MAX_ACTIVE:-3}
+      APP_ZONE: ${APP_ZONE:-Asia/Shanghai}
+      APP_JOB_POLL_MS: ${APP_JOB_POLL_MS:-1000}
+      # 站点走 HTTPS，会话 Cookie 必须带 Secure。
+      COOKIE_SECURE: "true"
+      # Caddy 会写入 X-Forwarded-For；应用端口不对外发布，只有 Caddy 能连进来，
+      # 因此信任该头是安全的，而且能让登录/注册限流按真实客户端 IP 计数，
+      # 否则所有访客会共用 Caddy 容器的同一个 IP 桶。
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      TZ: ${APP_ZONE:-Asia/Shanghai}
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70
+    healthcheck:
+      # JRE 镜像没有 curl/wget，用 bash 直连端口并读取 /api/health 的响应行。
+      # 请求必须以完整的空行（CRLF CRLF）结束，否则 Tomcat 会继续等待请求体而不响应。
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && echo -e 'GET /api/health HTTP/1.0\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q 200"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # 不发布端口：外部只能经由 Caddy 访问。
+
+  caddy:
+    image: ${REGISTRY_PREFIX:-}caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?请在 deploy/.env 中设置 DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:

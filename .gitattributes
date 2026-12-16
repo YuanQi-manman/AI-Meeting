@@ -1,0 +1,7 @@
+# 统一换行：Windows 检出为 CRLF，仓库内保持 LF。
+# shell 脚本必须固定 LF，否则在 Linux 上会报 "bad interpreter: /usr/bin/env bash^M"。
+* text=auto
+*.sh text eol=lf
+Caddyfile text eol=lf
+Dockerfile* text eol=lf
+*.yml text eol=lf

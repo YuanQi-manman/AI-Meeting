@@ -1,0 +1,29 @@
+# 生产反向代理：按 DOMAIN 自动申请并续期 Let's Encrypt 证书，HTTP 自动跳转 HTTPS。
+# 选 ACME 邮箱（可选）：在 deploy/.env 里设 ACME_EMAIL 后，把上面一行改成
+#   { email {$ACME_EMAIL} }
+
+{$DOMAIN} {
+	reverse_proxy app:8080 {
+		# 关键：立即刷新缓冲。默认的批量刷新会把 SSE 进度和心跳攒起来，
+		# 表现为页面长时间不动、然后一次性跳出多条状态。
+		flush_interval -1
+		transport http {
+			# 应用侧 spring.mvc.async.request-timeout 为 180s，
+			# 上游读超时给到 5m，避免代理先于应用掐断长连接。
+			read_timeout 5m
+			dial_timeout 5s
+		}
+	}
+
+	# 刻意不开启 encode：应用自身已对 JSON/HTML/CSS/JS/SVG 做 Gzip，
+	# 且在配置里排除了 text/event-stream；这里再压一层会把 SSE 缓冲住。
+
+	header {
+		-Server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
